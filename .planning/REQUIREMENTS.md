@@ -53,4 +53,21 @@
 
 ## Traceability
 
-_(Filled by roadmap creation.)_
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUDIT-01 | Phase 1 | Pending |
+| AUDIT-02 | Phase 1 | Pending |
+| AUDIT-03 | Phase 1 | Pending |
+| REG-01 | Phase 1 | Pending |
+| ADAPT-01 | Phase 2 | Pending |
+| INSTALL-01 | Phase 2 | Pending |
+| INSTALL-02 | Phase 2 | Pending |
+| MGR-01 | Phase 3 | Pending |
+| MGR-02 | Phase 3 | Pending |
+| RESEARCH-01 | Phase 3 | Pending |
+| REG-02 | Phase 3 | Pending |
+| MAINT-01 | Phase 4 | Pending |
+| MAINT-02 | Phase 4 | Pending |
+| REPORT-01 | Phase 4 | Pending |
+
+**Coverage:** 14/14 v1 requirements mapped. No orphans.
