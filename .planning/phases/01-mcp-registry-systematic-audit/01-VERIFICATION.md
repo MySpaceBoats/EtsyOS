@@ -1,14 +1,16 @@
 ---
 phase: 01-mcp-registry-systematic-audit
 verified: 2026-07-28T21:00:00Z
-status: human_needed
+status: passed
 score: 18/18 must-haves verified
 behavior_unverified: 0
 overrides_applied: 0
 human_verification:
+
   - test: "Read mcp-registry.yaml end to end and confirm three judgment calls: (1) the 6-category assignment for the deferred domains — quality/experiments under development, knowledge/notifications under productivity, competitor/pricing under market_research — is a reasonable taxonomy (RESEARCH.md flagged this as unverified assumption A1); (2) seo filed under market_research rather than its own category; (3) the market/seo install recommendations are acceptable given both candidates are small and new (3 and 25 stars respectively) and both carry an install-time human-verification precondition."
     expected: "A human reviewer confirms these three judgment calls are reasonable before Backlog Phase 999.1 acts on any install decision."
     why_human: "These are subjective quality/fit judgments on freshly-discovered, low-star open-source projects and a taxonomy choice — not mechanically verifiable via grep or schema checks. Flagged explicitly in 01-01-PLAN.md's own verify block."
+
   - test: "Open MCP.md and confirm the generated table reads correctly as a document: every one of the 15 rows carries its original French role description in column 2, the status column distinguishes adopted servers from audited candidates from deferred domains, and the corrected ## Statut prose matches what the registry actually says."
     expected: "The generated document reads coherently and the corrected prose is factually accurate."
     why_human: "Document readability and prose-accuracy judgment — not a grep-checkable property. Flagged explicitly in 01-02-PLAN.md's own verify block."
