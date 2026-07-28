@@ -4,13 +4,13 @@
 
 ### Audit & Scoring
 
-- [ ] **AUDIT-01**: Systematic audit of public MCPs (GitHub, MCP Registry, Smithery, Glama, Awesome MCP, MCP Marketplace) across 6 categories: Market Research, Product Platforms, Assets, Development, Analytics, Productivity
-- [ ] **AUDIT-02**: Scoring model per candidate MCP (maturity, docs, tests, maintenance, community, security, performance, Claude Code/Workflow Engine/Cloudflare compatibility) driving an install/ignore/build-in-house decision. Full scoring applies to the 4 next-milestone-critical domains (market, seo, assets, analytics) in Phase 1; the other 8 domains + higgsfield get a "not yet audited — deferred" placeholder entry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate — see Phase 1 CONTEXT.md D-01/D-02/D-03)
-- [ ] **AUDIT-03**: Per-domain challenge of ROADMAP.md's assumption that all 12 undeveloped domains will be built proprietary — audit each against open-source alternatives first
+- [x] **AUDIT-01**: Systematic audit of public MCPs (GitHub, MCP Registry, Smithery, Glama, Awesome MCP, MCP Marketplace) across 6 categories: Market Research, Product Platforms, Assets, Development, Analytics, Productivity
+- [x] **AUDIT-02**: Scoring model per candidate MCP (maturity, docs, tests, maintenance, community, security, performance, Claude Code/Workflow Engine/Cloudflare compatibility) driving an install/ignore/build-in-house decision. Full scoring applies to the 4 next-milestone-critical domains (market, seo, assets, analytics) in Phase 1; the other 8 domains + higgsfield get a "not yet audited — deferred" placeholder entry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate — see Phase 1 CONTEXT.md D-01/D-02/D-03)
+- [x] **AUDIT-03**: Per-domain challenge of ROADMAP.md's assumption that all 12 undeveloped domains will be built proprietary — audit each against open-source alternatives first
 
 ### Registry
 
-- [ ] **REG-01**: `mcp-registry.yaml` cataloguing every MCP EtsyOS uses or evaluated, with maturity/compat/status metadata
+- [x] **REG-01**: `mcp-registry.yaml` cataloguing every MCP EtsyOS uses or evaluated, with maturity/compat/status metadata
 - [ ] **REG-02**: MCP Registry web view inside EtsyOS Control Center
 
 ### Install Pipeline
@@ -55,10 +55,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUDIT-01 | Phase 1 | Pending |
-| AUDIT-02 | Phase 1 | Pending |
-| AUDIT-03 | Phase 1 | Pending |
-| REG-01 | Phase 1 | Pending |
+| AUDIT-01 | Phase 1 | Complete |
+| AUDIT-02 | Phase 1 | Complete |
+| AUDIT-03 | Phase 1 | Complete |
+| REG-01 | Phase 1 | Complete |
 | ADAPT-01 | Backlog 999.1 | Deferred |
 | INSTALL-01 | Backlog 999.1 | Deferred |
 | INSTALL-02 | Backlog 999.1 | Deferred |

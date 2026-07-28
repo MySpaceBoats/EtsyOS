@@ -38,12 +38,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The scoring rubric applied to each candidate treats security as a hard pass/fail gate, kept separate from maturity/docs/community/performance averaging.
   4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Author `mcp-registry.yaml` (repo root): 6 categories, D-05/D-06 scoring rubric, 15 server entries (3 adopted, 4 audited with decisions + rejected alternatives, 8 deferred placeholders)
+- [x] 01-01-PLAN.md — Author `mcp-registry.yaml` (repo root): 6 categories, D-05/D-06 scoring rubric, 15 server entries (3 adopted, 4 audited with decisions + rejected alternatives, 8 deferred placeholders)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -56,7 +56,7 @@ Phase 1 only. See `## Backlog` for deferred phases.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. MCP Registry & Systematic Audit | 0/2 | Planned | - |
+| 1. MCP Registry & Systematic Audit | 1/2 | In Progress|  |
 
 ## Backlog
 
