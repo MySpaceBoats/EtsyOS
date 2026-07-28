@@ -34,7 +34,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. The 4 next-milestone-critical domains (market, seo, assets, analytics) each have a written install/ignore/build-in-house decision with justification. The remaining 8 domains + higgsfield (quality, competitor, pricing, knowledge, experiments, notifications, publishing) have an explicit "not yet audited — deferred" placeholder entry in the registry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate, see Phase 1 CONTEXT.md D-01/D-02).
   3. The scoring rubric applied to each candidate treats security as a hard pass/fail gate, kept separate from maturity/docs/community/performance averaging.
   4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Author `mcp-registry.yaml` (repo root): 6 categories, D-05/D-06 scoring rubric, 15 server entries (3 adopted, 4 audited with decisions + rejected alternatives, 8 deferred placeholders)
+- [ ] 01-02-PLAN.md — Make `MCP.md` a generated view of the registry (`Scripts/regen-mcp-md.mjs` + root `package.json`/js-yaml), and close out REQUIREMENTS.md traceability
 
 ## Progress
 
@@ -43,7 +47,7 @@ Phase 1 only. See `## Backlog` for deferred phases.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. MCP Registry & Systematic Audit | 0/TBD | Not started | - |
+| 1. MCP Registry & Systematic Audit | 0/2 | Planned | - |
 
 ## Backlog
 
