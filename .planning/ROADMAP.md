@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Requirements**: AUDIT-01, AUDIT-02, AUDIT-03, REG-01
 **Success Criteria** (what must be TRUE):
   1. `mcp-registry.yaml` exists and lists every MCP EtsyOS uses or evaluated across all 6 categories (Market Research, Product Platforms, Assets, Development, Analytics, Productivity), each entry carrying maturity/compat/status metadata.
-  2. Every one of the 12 previously-skeleton domains (market, seo, analytics, quality, competitor, pricing, assets, knowledge, experiments, notifications, publishing, higgsfield) has a written install/ignore/build-in-house decision with justification — not just the domains that end up finalists.
+  2. The 4 next-milestone-critical domains (market, seo, assets, analytics) each have a written install/ignore/build-in-house decision with justification. The remaining 8 domains + higgsfield (quality, competitor, pricing, knowledge, experiments, notifications, publishing) have an explicit "not yet audited — deferred" placeholder entry in the registry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate, see Phase 1 CONTEXT.md D-01/D-02).
   3. The scoring rubric applied to each candidate treats security as a hard pass/fail gate, kept separate from maturity/docs/community/performance averaging.
   4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
 **Plans**: TBD

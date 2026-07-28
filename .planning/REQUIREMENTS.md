@@ -5,7 +5,7 @@
 ### Audit & Scoring
 
 - [ ] **AUDIT-01**: Systematic audit of public MCPs (GitHub, MCP Registry, Smithery, Glama, Awesome MCP, MCP Marketplace) across 6 categories: Market Research, Product Platforms, Assets, Development, Analytics, Productivity
-- [ ] **AUDIT-02**: Scoring model per candidate MCP (maturity, docs, tests, maintenance, community, security, performance, Claude Code/Workflow Engine/Cloudflare compatibility) driving an install/ignore/build-in-house decision
+- [ ] **AUDIT-02**: Scoring model per candidate MCP (maturity, docs, tests, maintenance, community, security, performance, Claude Code/Workflow Engine/Cloudflare compatibility) driving an install/ignore/build-in-house decision. Full scoring applies to the 4 next-milestone-critical domains (market, seo, assets, analytics) in Phase 1; the other 8 domains + higgsfield get a "not yet audited — deferred" placeholder entry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate — see Phase 1 CONTEXT.md D-01/D-02/D-03)
 - [ ] **AUDIT-03**: Per-domain challenge of ROADMAP.md's assumption that all 12 undeveloped domains will be built proprietary — audit each against open-source alternatives first
 
 ### Registry
