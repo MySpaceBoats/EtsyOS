@@ -20,7 +20,7 @@ current_phase_name: MCP Registry & Systematic Audit
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-21)
+See: .planning/PROJECT.md (updated 2026-07-28)
 
 **Core value:** Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen.
 **Current focus:** Milestone v1.0 complete — next milestone scopes market/seo/design MCPs + agents directly (ROADMAP.md "Next after Phase 1")
@@ -63,17 +63,10 @@ Last activity: 2026-07-28 — Milestone v1.0 completed and archived
 
 ### Decisions
 
-Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
+Full log in PROJECT.md Key Decisions table.
 
-- Roadmap: Horizontal Layers structure chosen (audit → adapter layer → manager/orchestration → maintenance) over Vertical MVP slices, since this milestone is infrastructure/tooling, not independent user-facing features.
-- Roadmap: `etsy` and `printify` MCPs treated as Validated/existing — not re-audited or re-scoped by any phase.
-- Roadmap: Coarse granularity compressed the research-suggested 5-phase structure into 4 phases (merged Adapter Layer into Install Pipeline's phase; merged Research Hub into MCP Manager/Control Center's phase).
-- VISION.md (North Star) formalized 2026-07-28: success measured only by the real niche→listing→learn loop, never by MCP/agent/file count. Applying its 4-question governance gate to this milestone, Phases 2-4 were deferred to `## Backlog` in ROADMAP.md (999.1-999.3) — they produce no shop-facing value. Only Phase 1 (audit/registry) proceeds now. Next milestone after Phase 1: build market/seo/design MCPs + agents directly.
-- [Phase ?]: market/seo: install with human-verification preconditions (small/new candidates); assets/analytics: build_in_house on absence of suitable OSS candidate (AUDIT-03)
-- [Phase ?]: storage.compatibility.cloudflare recorded true (discretionary) since it is literally the Cloudflare R2 client
-- [Phase ?]: js-yaml v5 ESM build has no default export; import { load } from "js-yaml" rather than a default import
-- [Phase ?]: REQUIREMENTS.md checkbox/traceability closeout for AUDIT-01/02/03/REG-01 had already landed in wave 1's final commit; 01-02 only needed to append the Coverage-line evidence sentence naming mcp-registry.yaml/MCP.md
+- v1.0 closed 2026-07-28: VISION.md governance gate narrowed the milestone to Phase 1 only (audit/registry); Phases 2-4 sit deferred in ROADMAP.md `## Backlog` (999.1-999.3).
+- Next milestone: build `market`/`seo`/`design` MCPs + agents directly, checking each against v1.0's `mcp-registry.yaml` inline.
 
 ### Pending Todos
 
@@ -81,9 +74,9 @@ None yet.
 
 ### Blockers/Concerns
 
-- Pre-existing (out of scope for this milestone, tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence, Higgsfield headless-auth — may become a dependency if a phase here needs them.
-- `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; Phase 2 (Adapter Layer) must explicitly reconcile with or supersede this file, not leave it as a parallel legacy path.
-- `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — relevant to Phase 2's install-pipeline vendoring rules.
+- Pre-existing (out of scope for v1.0, tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence, Higgsfield headless-auth — may become a dependency for the next milestone.
+- `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; whichever milestone eventually builds Backlog 999.1 (Adapter Layer) must explicitly reconcile with or supersede this file.
+- `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — relevant to Backlog 999.1's install-pipeline vendoring rules whenever that's picked up.
 
 ## Deferred Items
 
