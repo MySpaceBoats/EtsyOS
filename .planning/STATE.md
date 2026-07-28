@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 1
-current_phase_name: MCP Registry & Systematic Audit
-status: milestone_complete
+status: Awaiting next milestone
 stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-07-28T22:52:33.874Z"
+last_updated: "2026-07-28T22:54:57.372Z"
 last_activity: 2026-07-28
-last_activity_desc: Phase 1 complete — milestone v1.0 done (Phase 1 was its only active phase; 999.1-999.3 remain deferred in Backlog per VISION.md governance gate)
+last_activity_desc: Milestone v1.0 completed and archived
 progress:
   total_phases: 1
   completed_phases: 1
   total_plans: 2
   completed_plans: 2
+current_phase: 1
+current_phase_name: MCP Registry & Systematic Audit
 ---
 
 # Project State
@@ -27,12 +27,10 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 ## Current Position
 
-Milestone v1.0: COMPLETE (1/1 active phase done)
-Phase 1: MCP Registry & Systematic Audit — done, verified, secured
-Backlog (999.1-999.3): still intentionally deferred — not "next", per VISION.md governance gate
-Last activity: 2026-07-28 — Phase 1 verified (UAT 2/2 passed) and secured (threats_open: 0); milestone v1.0 ready to close
-
-Progress: [██████████] 100%
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-07-28 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -100,3 +98,7 @@ Items acknowledged and carried forward from previous milestone close:
 Last session: 2026-07-28T19:33:30.057Z
 Stopped at: Completed 01-02-PLAN.md
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

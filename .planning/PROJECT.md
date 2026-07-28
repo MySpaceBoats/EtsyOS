@@ -2,11 +2,13 @@
 
 ## What This Is
 
-EtsyOS is a multi-agent automation platform for running an Etsy/Printify print-on-demand business (market research, product creation, publishing, pricing, analytics, learning). This milestone builds its **MCP layer**: the single, supervised integration boundary through which every business agent talks to every external service. The governing principle — never build a proprietary MCP when a mature open-source one already exists — reverses the project's original roadmap, which had scaffolded 12 of 15 domain MCPs as to-be-built proprietary skeletons.
+EtsyOS is a multi-agent automation platform for running an Etsy/Printify print-on-demand business (market research, product creation, publishing, pricing, analytics, learning). v1.0 shipped the **MCP audit + registry**: a single `mcp-registry.yaml` cataloguing every MCP EtsyOS uses or evaluated, with a security-hard-gated scoring rubric driving each install/build-in-house/deferred decision. The governing principle — never build a proprietary MCP when a mature open-source one already exists — reverses the project's original roadmap, which had scaffolded 12 of 15 domain MCPs as to-be-built proprietary skeletons.
+
+Per `VISION.md` (North Star, 2026-07-28), success is measured only by the real operational loop (niche → collection → products → listings → QA → drafts → publish → learn) — never by MCP/agent/file count. That gate narrowed v1.0 from a planned 4-phase MCP-ecosystem build-out to just Phase 1 (audit/registry); the remaining tooling (Adapter Layer, MCP Manager, Control Center, maintenance automation) sits deferred in `ROADMAP.md`'s `## Backlog` until a real collection ships or manual MCP management proves it doesn't scale.
 
 ## Core Value
 
-Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen.
+Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen. (v1.0 delivered the "identified" half — the registry and audit; "supervised"/Control Center visibility remains Backlog work, deferred per VISION.md until it's shop-facing-value-justified.)
 
 ## Business Context
 
@@ -22,22 +24,14 @@ Every external integration EtsyOS needs goes through one identified, supervised 
 - ✓ MCP `etsy` — OAuth2 PKCE wrapper + vendored `etsy-mcp-2026-complete` submodule (50+ tools), CRUD complete, smoke-tested — existing
 - ✓ MCP `printify` — personal-token auth + npm `@tsavo/printify-mcp`, CRUD complete, smoke-tested — existing
 - ✓ Both already follow the "prefer existing MCP over proprietary" principle this milestone formalizes — existing
+- ✓ AUDIT-01: Systematic audit of public MCPs across 6 categories — v1.0
+- ✓ AUDIT-02: Security-hard-gated scoring model driving install/ignore/build-in-house decisions — v1.0
+- ✓ AUDIT-03: Per-domain OSS-alternative challenge before any proprietary build — v1.0 (assets/analytics both confirmed build-in-house only after an OSS search came up empty)
+- ✓ REG-01: `mcp-registry.yaml` cataloguing every MCP EtsyOS uses or evaluated — v1.0
 
 ### Active
 
-- [ ] MCP Registry (`mcp-registry.yaml`) cataloguing every MCP EtsyOS uses or evaluated, with maturity/compat/status metadata
-- [ ] MCP Registry web view inside EtsyOS Control Center
-- [ ] Systematic audit of public MCPs (GitHub, MCP Registry, Smithery, Glama, Awesome MCP, MCP Marketplace) across 6 categories: Market Research, Product Platforms, Assets, Development, Analytics, Productivity
-- [ ] Scoring model per candidate MCP (maturity, docs, tests, maintenance, community, security, performance, Claude Code/Workflow Engine/Cloudflare compatibility) driving an install/ignore/build-in-house decision
-- [ ] Automated install pipeline for retained MCPs: install, config, tests, docs, Workflow Engine integration, Control Center integration, monitoring, health checks, logs, versioning
-- [ ] Proprietary MCP path (fallback only, for the 12 skeleton domains lacking a satisfactory open-source match): tests, README, Docker, GitHub Actions, docs, health endpoint, metrics, versioning
-- [ ] Strict layering: Workflow Engine → Business Services → MCP Layer → external services, via a new Adapter Layer; no business module calls an MCP directly
-- [ ] MCP Manager: install/update/config/monitoring/logs/latency/restart/version/health for every MCP
-- [ ] Research Hub: orchestrates multiple MCPs in parallel per research query (e.g. trend discovery fan-out across Trends/Pinterest/Reddit/Exa/Firecrawl/Etsy/Printify → fusion → dedup → scoring)
-- [ ] Control Center "MCP Center" section: list/version/status/last-used/latency/errors/logs/config/updates/health/usage/docs/deps, with install/uninstall/update/restart/test/disable actions
-- [ ] Weekly auto-update routine: detect new versions, new MCPs, deprecated MCPs, refresh registry, propose (never silently apply) updates
-- [ ] Security pass per MCP: license, dependency vulnerabilities, permissions, network access, secrets handling, sandboxing — written up as a security report
-- [ ] Final report: installed MCPs, recommended-but-not-installed, rejected (with justification), in-house-built, functional coverage matrix, evolution plan
+- Awaiting `/gsd-new-milestone` — next milestone builds `market`/`seo`/`design` MCPs + agents directly (the first real niche→draft loop), checking each against v1.0's registry inline.
 
 ### Out of Scope
 
@@ -45,13 +39,16 @@ Every external integration EtsyOS needs goes through one identified, supervised 
 - Business logic (Season/Campaign/Product Matching/Learning/Pricing/QA/Workflow Engine) — stays in EtsyOS proper, MCPs are adapters only
 - Auto-applying MCP updates to production without human validation
 - Resolving the Etsy CRUD write-gate, ephemeral-runner refresh-token persistence, and Higgsfield headless-auth issues as part of this milestone — these are pre-existing Phase 1/3 blockers (see Context) tracked in the base ROADMAP.md, not MCP-ecosystem work; may become dependencies if a phase here needs them
+- REG-02 (Control Center registry view), INSTALL-01/02 (install pipeline), ADAPT-01 (Adapter Layer), MGR-01/02 (MCP Manager + Control Center), RESEARCH-01 (Research Hub), MAINT-01/02 (weekly maintenance + security pass), REPORT-01 (final coverage report) — deferred to `ROADMAP.md ## Backlog` (999.1-999.3) per the VISION.md governance gate; none produce shop-facing value yet. Revisit once a first real collection ships or v1.0's manual/ad-hoc registry approach shows it doesn't scale.
 
 ## Context
 
 - Brownfield repo, codebase mapped 2026-07-21 (`.planning/codebase/`). Mixes an Obsidian-vault documentation layer (numbered folders) with real code under `MCP/`, `Agents/`, `Core/`, `Infrastructure/`, `Routines/`.
-- Existing root docs already partially encode this mission's intent: `MCP.md` documents the "one MCP per domain, no agent talks to an external API directly" contract; `ROADMAP.md` phases 1–6 currently assume all 12 undeveloped domains will be built proprietary — this milestone's audit step should challenge that assumption per-domain before any of those phases execute.
-- Known unresolved issues from `.planning/codebase/CONCERNS.md` relevant to sequencing: no write-gate/allowlist on `etsy`/`printify` (Tier 0 security risk), Etsy refresh-token doesn't survive ephemeral GitHub Actions runners, Higgsfield has no headless auth path, and the `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state.
-- `.mcp.json` currently wires 3 servers (`etsy`, `printify`, `higgsfield`) directly by name — the Adapter Layer/MCP Manager this milestone introduces will need to reconcile with (or supersede) that file.
+- `mcp-registry.yaml` (repo root) is now the single source of truth for MCP status/decisions; `MCP.md` is a generated view of it (`Scripts/regen-mcp-md.mjs`, byte-identity gated) — no longer a second hand-maintained document.
+- v1.0 shipped: 15 domains catalogued across 6 categories, `market`/`seo` marked install (both small/new, human-verification precondition before Backlog 999.1 acts on them), `assets`/`analytics` marked build-in-house (OSS search came up empty), 8 domains + `higgsfield` explicitly "not yet audited — deferred."
+- Known unresolved issues from `.planning/codebase/CONCERNS.md` relevant to sequencing: no write-gate/allowlist on `etsy`/`printify` (Tier 0 security risk), Etsy refresh-token doesn't survive ephemeral GitHub Actions runners, Higgsfield has no headless auth path, and the `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state. None of these were in v1.0 scope.
+- `.mcp.json` currently wires 3 servers (`etsy`, `printify`, `higgsfield`) directly by name — still unreconciled; whichever milestone eventually builds the Adapter Layer/MCP Manager (Backlog 999.1) needs to reconcile with or supersede this file.
+- ~67K LOC in the repo (ts/js/mjs/yaml/md, excluding the `etsy-mcp-2026-complete` vendor submodule) as of v1.0 close.
 
 ## Constraints
 
@@ -64,9 +61,11 @@ Every external integration EtsyOS needs goes through one identified, supervised 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Run this as a GSD milestone in the existing EtsyOS repo (not a new project) | Repo already has real code, git history, and a competing manual ROADMAP.md that this work must reconcile with, not replace blindly | — Pending |
+| Run this as a GSD milestone in the existing EtsyOS repo (not a new project) | Repo already has real code, git history, and a competing manual ROADMAP.md that this work must reconcile with, not replace blindly | ✓ Good |
 | Treat `etsy` and `printify` MCPs as Validated/existing, not re-audited from scratch | Both already vendor/npm an external MCP rather than being built in-house — they're the existing proof the "prefer existing" principle works | ✓ Good |
-| Coarse phase granularity, adaptive model profile, research+plan-check+verifier+drift-guard all enabled | User's explicit config choice for this milestone — high-stakes infra work (external installs, security) warrants the extra verification gates | — Pending |
+| Coarse phase granularity, adaptive model profile, research+plan-check+verifier+drift-guard all enabled | User's explicit config choice for this milestone — high-stakes infra work (external installs, security) warrants the extra verification gates | ✓ Good — verification caught nothing wrong, but the drift/byte-identity gate and security threat register gave real, demonstrated proof (not just claims) |
+| VISION.md North Star + 4-question governance gate narrowed v1.0 from 4 planned phases to Phase 1 only | Phases 2-4 (Adapter Layer, MCP Manager, Control Center, maintenance) produce no shop-facing value until a real niche→listing loop exists | ✓ Good — shipped a fast, useful registry instead of speculative infrastructure |
+| Security hard-gate (SEC-1..SEC-5) kept structurally separate from the averaged maturity/docs/community score | A candidate can't buy its way past a security failure with good docs/community scores | ✓ Good — demonstrated concretely: `image-worker-mcp` hard-rejected (`failed_rules: [SEC-2]`) despite being "otherwise a clean, well-shaped, MIT-licensed fit" |
 
 ## Evolution
 
@@ -86,4 +85,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-21 after initialization*
+*Last updated: 2026-07-28 after v1.0 milestone*

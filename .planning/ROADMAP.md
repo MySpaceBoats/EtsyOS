@@ -1,62 +1,26 @@
 # Roadmap: EtsyOS — MCP Ecosystem
 
-## Overview
+## Milestones
 
-Per `VISION.md` (North Star, 2026-07-28): success is never measured by MCP/agent/file count — only by the
-real operational loop (niche → collection → products → listings → QA → drafts → publish → learn). Applying
-that governance gate to this milestone trimmed it from 4 phases to 1: Phase 1 (audit + registry) is fast,
-prevents wasted proprietary builds, and is worth doing before scaling to 12 domains. Phases 2-4 (Adapter
-Layer, MCP Manager UI, Control Center, weekly maintenance automation) produce no shop-facing value and were
-moved to `## Backlog` below — deferred, not deleted, and worth revisiting once a first real collection ships
-or once Phase 1's results show the manual/ad-hoc approach doesn't scale.
-
-**Next after Phase 1:** build `market`/`seo`/`design` MCPs + agents directly (the first real niche-to-draft
-loop), checking each against Phase 1's registry inline rather than building more ecosystem tooling first.
+- ✅ **v1.0 MCP Registry & Systematic Audit** — Phase 1 (shipped 2026-07-28). Full details: `.planning/milestones/v1.0-ROADMAP.md`.
+- 📋 **Next** — build `market`/`seo`/`design` MCPs + agents directly (the first real niche→draft loop), checking each against v1.0's registry inline rather than building more ecosystem tooling first. Scope with `/gsd-new-milestone`.
 
 ## Phases
 
-**Phase Numbering:**
+<details>
+<summary>✅ v1.0 MCP Registry & Systematic Audit (Phase 1) — SHIPPED 2026-07-28</summary>
 
-- Integer phases (1, 2, 3): Planned milestone work
-- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+- [x] Phase 1: MCP Registry & Systematic Audit (2/2 plans) — completed 2026-07-28
 
-Decimal phases appear between their surrounding integers in numeric order.
+Full goal, success criteria, and plan history archived at `.planning/milestones/v1.0-ROADMAP.md`.
 
-- [ ] **Phase 1: MCP Registry & Systematic Audit** - Every candidate MCP across 6 categories is discovered, scored (security hard-gated), and given a documented accept/reject/build decision in `mcp-registry.yaml`.
-
-## Phase Details
-
-### Phase 1: MCP Registry & Systematic Audit
-
-**Goal**: Every MCP EtsyOS could use — whether already adopted, a candidate, or a rejected alternative — is known, scored against a security-hard-gated rubric, and has a documented install/ignore/build-in-house decision, recorded in a single registry.
-**Depends on**: Nothing (first phase)
-**Requirements**: AUDIT-01, AUDIT-02, AUDIT-03, REG-01
-**Success Criteria** (what must be TRUE):
-
-  1. `mcp-registry.yaml` exists and lists every MCP EtsyOS uses or evaluated across all 6 categories (Market Research, Product Platforms, Assets, Development, Analytics, Productivity), each entry carrying maturity/compat/status metadata.
-  2. The 4 next-milestone-critical domains (market, seo, assets, analytics) each have a written install/ignore/build-in-house decision with justification. The remaining 8 domains + higgsfield (quality, competitor, pricing, knowledge, experiments, notifications, publishing) have an explicit "not yet audited — deferred" placeholder entry in the registry, not a rushed decision (narrowed 2026-07-28 per VISION.md governance gate, see Phase 1 CONTEXT.md D-01/D-02).
-  3. The scoring rubric applied to each candidate treats security as a hard pass/fail gate, kept separate from maturity/docs/community/performance averaging.
-  4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
-
-**Plans**: 2/2 plans executed
-
-Plans:
-**Wave 1**
-
-- [x] 01-01-PLAN.md — Author `mcp-registry.yaml` (repo root): 6 categories, D-05/D-06 scoring rubric, 15 server entries (3 adopted, 4 audited with decisions + rejected alternatives, 8 deferred placeholders)
-
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 01-02-PLAN.md — Make `MCP.md` a generated view of the registry (`Scripts/regen-mcp-md.mjs` + root `package.json`/js-yaml), and close out REQUIREMENTS.md traceability
+</details>
 
 ## Progress
 
-**Execution Order:**
-Phase 1 only. See `## Backlog` for deferred phases.
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. MCP Registry & Systematic Audit | 2/2 | In Progress|  |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|-----------------|--------|-----------|
+| 1. MCP Registry & Systematic Audit | v1.0 | 2/2 | Complete | 2026-07-28 |
 
 ## Backlog
 
