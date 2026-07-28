@@ -15,7 +15,18 @@ Every external integration EtsyOS needs goes through one identified, supervised 
 - **Customer**: Reda (sole operator of the EtsyOS shop automation)
 - **Revenue model**: Print-on-demand product sales on Etsy, fulfilled via Printify
 - **Success metric**: % of required external integrations backed by a supervised MCP (target 100%); proprietary-MCP share of that total minimized
-- **Strategy notes**: n/a — this milestone is infrastructure, not product strategy
+- **Strategy notes**: This milestone is the first business-facing capability (not infra) — it produces a real niche→draft-listing loop, the first slice of VISION.md's operational loop
+
+## Current Milestone: v1.1 Market/SEO/Design MCPs
+
+**Goal:** Wire up `market`, `seo`, and `higgsfield` (design/asset generation) as directly-installed MCPs — same pattern as `etsy`/`printify` — and chain them into the first real niche → draft-listing loop.
+
+**Target features:**
+- Resolve higgsfield's headless/service-account auth blocker and audit it properly (currently `not_yet_audited` in the registry)
+- Install `market` (selloracle-mcp) and `seo` (seerxo) MCPs directly per their existing registry install decisions, honoring each candidate's `install_preconditions`
+- Build the loop: niche input → `market` (demand/niche analysis) → `higgsfield` (design generation) → Printify (existing, product creation) → `seo` (listing copy) → an Etsy draft
+- No Adapter Layer this milestone (Backlog 999.1 stays deferred) — direct install matches the existing etsy/printify/higgsfield wiring in `.mcp.json`
+- Stops before QA/publish/analytics/learning (later VISION.md loop stages) — those are future milestones
 
 ## Requirements
 
@@ -31,14 +42,17 @@ Every external integration EtsyOS needs goes through one identified, supervised 
 
 ### Active
 
-- Awaiting `/gsd-new-milestone` — next milestone builds `market`/`seo`/`design` MCPs + agents directly (the first real niche→draft loop), checking each against v1.0's registry inline.
+- [ ] Higgsfield headless/service-account auth resolved + properly audited (registry entry updated from `not_yet_audited`)
+- [ ] `market` MCP (selloracle-mcp) installed directly, honoring its install_preconditions
+- [ ] `seo` MCP (seerxo) installed directly, honoring its install_preconditions
+- [ ] Niche → draft-listing loop: market → higgsfield → Printify → seo → Etsy draft, end to end
 
 ### Out of Scope
 
 - Replacing the existing `etsy`/`printify` MCPs without a concrete technical justification — they already satisfy the "prefer existing" principle
 - Business logic (Season/Campaign/Product Matching/Learning/Pricing/QA/Workflow Engine) — stays in EtsyOS proper, MCPs are adapters only
 - Auto-applying MCP updates to production without human validation
-- Resolving the Etsy CRUD write-gate, ephemeral-runner refresh-token persistence, and Higgsfield headless-auth issues as part of this milestone — these are pre-existing Phase 1/3 blockers (see Context) tracked in the base ROADMAP.md, not MCP-ecosystem work; may become dependencies if a phase here needs them
+- Resolving the Etsy CRUD write-gate or ephemeral-runner refresh-token persistence as part of this milestone — pre-existing blockers tracked in the base ROADMAP.md, unrelated to market/seo/design (Higgsfield's auth blocker, by contrast, IS in scope this milestone — see Current Milestone above)
 - REG-02 (Control Center registry view), INSTALL-01/02 (install pipeline), ADAPT-01 (Adapter Layer), MGR-01/02 (MCP Manager + Control Center), RESEARCH-01 (Research Hub), MAINT-01/02 (weekly maintenance + security pass), REPORT-01 (final coverage report) — deferred to `ROADMAP.md ## Backlog` (999.1-999.3) per the VISION.md governance gate; none produce shop-facing value yet. Revisit once a first real collection ships or v1.0's manual/ad-hoc registry approach shows it doesn't scale.
 
 ## Context
