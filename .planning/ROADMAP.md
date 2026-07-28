@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. The scoring rubric applied to each candidate treats security as a hard pass/fail gate, kept separate from maturity/docs/community/performance averaging.
   4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 Plans:
 **Wave 1**
@@ -47,7 +47,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Make `MCP.md` a generated view of the registry (`Scripts/regen-mcp-md.mjs` + root `package.json`/js-yaml), and close out REQUIREMENTS.md traceability
+- [x] 01-02-PLAN.md — Make `MCP.md` a generated view of the registry (`Scripts/regen-mcp-md.mjs` + root `package.json`/js-yaml), and close out REQUIREMENTS.md traceability
 
 ## Progress
 
@@ -56,7 +56,7 @@ Phase 1 only. See `## Backlog` for deferred phases.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. MCP Registry & Systematic Audit | 1/2 | In Progress|  |
+| 1. MCP Registry & Systematic Audit | 2/2 | In Progress|  |
 
 ## Backlog
 
