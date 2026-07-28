@@ -4,11 +4,11 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 1
 current_phase_name: MCP Registry & Systematic Audit
-status: verifying
+status: milestone_complete
 stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-07-28T19:33:30.062Z"
+last_updated: "2026-07-28T22:52:33.874Z"
 last_activity: 2026-07-28
-last_activity_desc: Phase 1 execution started
+last_activity_desc: Phase 1 complete — milestone v1.0 done (Phase 1 was its only active phase; 999.1-999.3 remain deferred in Backlog per VISION.md governance gate)
 progress:
   total_phases: 1
   completed_phases: 1
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-21)
 
 **Core value:** Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen.
-**Current focus:** Phase 1 — MCP Registry & Systematic Audit
+**Current focus:** Milestone v1.0 complete — next milestone scopes market/seo/design MCPs + agents directly (ROADMAP.md "Next after Phase 1")
 
 ## Current Position
 
-Phase: 1 (MCP Registry & Systematic Audit) — EXECUTING
-Plan: 2 of 2
-Status: Phase complete — ready for verification
-Last activity: 2026-07-28 — Phase 1 execution started
+Milestone v1.0: COMPLETE (1/1 active phase done)
+Phase 1: MCP Registry & Systematic Audit — done, verified, secured
+Backlog (999.1-999.3): still intentionally deferred — not "next", per VISION.md governance gate
+Last activity: 2026-07-28 — Phase 1 verified (UAT 2/2 passed) and secured (threats_open: 0); milestone v1.0 ready to close
 
 Progress: [██████████] 100%
 
@@ -38,7 +38,7 @@ Progress: [██████████] 100%
 
 **Velocity:**
 
-- Total plans completed: 0
+- Total plans completed: 2
 - Average duration: - min
 - Total execution time: 0 hours
 
@@ -46,7 +46,7 @@ Progress: [██████████] 100%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 1 | 2 | - | - |
 
 **Recent Trend:**
 
