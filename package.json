@@ -1,0 +1,10 @@
+{
+  "name": "etsyos",
+  "private": true,
+  "scripts": {
+    "regen:mcp": "node Scripts/regen-mcp-md.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^5.2.2"
+  }
+}
