@@ -295,3 +295,261 @@ servers:
       milestone prioritizes; a full audit is scheduled for whenever this domain is next up
       for build, not rushed here. This is a deferral, never a rejection.
     rejected_alternatives: []
+
+  - name: market
+    category: market_research
+    role_fr: "Analyse de marche Etsy — niches, volumes de recherche, opportunites."
+    status: evaluated
+    status_label: "Candidat retenu — com.selloracle/etsy-data (verification humaine avant install)"
+    maturity: experimental
+    compatibility:
+      claude_code: true
+      workflow_engine: false
+      cloudflare: false
+    decision: install
+    security_gate:
+      verdict: pass
+      failed_rules: []
+      evaluated: true
+    candidate:
+      registry_name: com.selloracle/etsy-data
+      repository: https://github.com/simonlin1212/selloracle-mcp
+      license: MIT
+      created: "2026-06-10"
+      last_commit: "2026-07-26"
+      stars: 3
+      transport: streamable-http
+      auth: bearer-api-key-free-tier
+    justification: >
+      The only Etsy-native niche/demand-score MCP found (Blue Ocean scores, competition
+      analysis, best sellers) — exactly the "Analyse marche" step VISION.md's loop starts
+      with. Passes all 5 D-05 rules: MIT-licensed, pushed within days, public auditable
+      source, no elevated filesystem or shell scope, no known CVE. Very small community (3
+      stars) is a scored weakness under D-06, not a gate failure — hence
+      install-with-precondition rather than a blind adopt.
+    rejected_alternatives:
+      - name: trendsmcp-ai/Trends-MCP
+        repository: https://github.com/trendsmcp-ai/Trends-MCP
+        license: MIT
+        stars: 34
+        last_commit: "2026-07-27"
+        reason: >
+          Generic multi-source trend aggregation, not Etsy-native; it is the single
+          selection if generic trend data is ever wanted, and remains a credible
+          complementary corroboration source, but it does not answer the market domain's
+          core Etsy niche-demand need. Passes D-05.
+        failed_rules: []
+      - name: purahmanian/google-trends-mcp
+        repository: "npm google-trends-mcp@0.1.1"
+        license: MIT
+        stars: 0
+        reason: >
+          Narrower than Trends-MCP, 0 stars, and self-scrapes Google Trends directly, a
+          Terms-of-Service and fragility risk. Passes the D-05 checklist literally; rejected
+          on scored factors, not on the security gate.
+        failed_rules: []
+      - name: trendsmcp-ai/google-trends-mcp
+        license: MIT
+        stars: 0
+        reason: >
+          Superseded by the same organisation's own multi-source Trends-MCP, which already
+          includes Google Trends as one of its sources. Redundant.
+        failed_rules: []
+    score:
+      maturity: 2
+      docs: 2
+      tests: 1
+      maintenance: 5
+      community: 1
+      performance: 3
+      compatibility: 3
+      mean: 2.4
+    audit_sources: [github, mcp_registry, web_search]
+    audit_sources_skipped: [smithery, glama, awesome_mcp, mcp_marketplace]
+    audit_skip_reason: >
+      D-04 time-box — the first two sources produced either a credible candidate set or a
+      clear nothing-fits signal, so the remaining four sources were not consulted.
+    install_preconditions:
+      - "Human verification of repository and package legitimacy before any install at Backlog Phase 999.1."
+      - "Re-verify repository activity if more than 14 days have passed since the 2026-07-28 research date."
+
+  - name: seo
+    category: market_research
+    role_fr: "Generation SEO — mots-cles, titres, descriptions, tags."
+    status: evaluated
+    status_label: "Candidat retenu — semihbugrasezer/seerxo (verification humaine avant install)"
+    maturity: beta
+    compatibility:
+      claude_code: true
+      workflow_engine: false
+      cloudflare: false
+    decision: install
+    security_gate:
+      verdict: pass
+      failed_rules: []
+      evaluated: true
+    candidate:
+      registry_name: semihbugrasezer/seerxo
+      repository: https://github.com/semihbugrasezer/seerxo
+      license: MIT
+      created: "2025-10-05"
+      last_commit: "2026-07-28"
+      stars: 25
+      transport: stdio
+      auth: none
+      npm_package: "seerxo@1.13.0"
+      formerly: etsy-seo-mcp
+    justification: >
+      Etsy-native and produces the actual listing artifact VISION.md's "Generation des
+      listings Etsy" step needs — front-loaded SEO titles, descriptions and all 13 Etsy tags
+      — rather than raw keyword volumes. Passes all 5 D-05 rules. Filed under
+      market_research because AUDIT-01's 6 categories contain no SEO category and
+      keyword/tag work is a pre-listing research activity.
+    rejected_alternatives:
+      - name: io.github.comil27/etsy-tags-mcp
+        repository: https://github.com/comil27/etsy-tags-mcp
+        license: MIT
+        stars: 1
+        last_commit: "2026-06-28"
+        reason: >
+          Tags only, no title or description generation; single star and no commits since
+          creation. Passes D-05 literally (under 12 months), rejected on maturity as a
+          scored factor per D-06, and offers no capability the selected candidate lacks.
+        failed_rules: []
+      - name: dataforseo/mcp-server-typescript
+        repository: "npm dataforseo-mcp-server"
+        license: Apache-2.0
+        stars: 233
+        last_commit: "2026-07-01"
+        reason: >
+          By far the most mature option and an official vendor package, but it requires a
+          paid pay-per-query DataForSEO account and returns search-volume data rather than
+          finished Etsy listing artifacts. Rejected as a cost and fit tradeoff, not a
+          security concern; recorded explicitly as the escalation option if real
+          search-volume data later proves necessary.
+        failed_rules: []
+    score:
+      maturity: 3
+      docs: 3
+      tests: 2
+      maintenance: 5
+      community: 2
+      performance: 3
+      compatibility: 3
+      mean: 3.0
+    audit_sources: [github, mcp_registry, web_search]
+    audit_sources_skipped: [smithery, glama, awesome_mcp, mcp_marketplace]
+    audit_skip_reason: >
+      D-04 time-box — the first two sources produced either a credible candidate set or a
+      clear nothing-fits signal, so the remaining four sources were not consulted.
+    install_preconditions:
+      - "Human verification before install — the package legitimacy check flags seerxo as suspicious on a too-new-npm-publish heuristic; the underlying repository is roughly 10 months old and actively maintained, so this must be confirmed by a human at install time (Backlog Phase 999.1), not assumed here."
+
+  - name: assets
+    category: assets
+    role_fr: "Gestion du cycle de vie des assets generes."
+    status: evaluated
+    status_label: "Build in-house — extension de MCP/storage"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: build_in_house
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      An OSS search was performed first per AUDIT-03 and produced no domain-native fit. The
+      closest conceptual match — process a generated mockup, then persist it — is
+      image-worker-mcp, and it is hard-rejected by D-05 rule SEC-2 (no commits since
+      2025-07-24, over 12 months before the 2026-07-28 audit date). Cloudinary's
+      asset-management MCP is mature and legitimate but would introduce a second paid
+      asset-of-record vendor alongside the Cloudflare R2 tier EtsyOS already committed to
+      via MCP/storage, which the VISION.md anti-over-engineering stance argues against.
+      Build in-house is therefore chosen on absence of a suitable candidate, not by
+      proprietary-by-default assumption, and is scoped as an extension of the already-built
+      MCP/storage — tagging, versioning and lifecycle-state metadata on top of the existing
+      R2 client — rather than a new MCP server from scratch.
+    rejected_alternatives:
+      - name: BoomLinkAi/image-worker-mcp
+        repository: "npm @boomlinkai/image-worker-mcp"
+        license: MIT
+        stars: 18
+        last_commit: "2025-07-24"
+        reason: >
+          HARD REJECT: no commits in 12+ months. Record this entry with an explicit
+          failed_rules list; it is the worked proof that the gate is real, because this is
+          otherwise a clean, well-shaped, MIT-licensed fit.
+        failed_rules: [SEC-2]
+      - name: cloudinary/asset-management-mcp
+        license: MIT
+        last_commit: "2026-07-26"
+        reason: >
+          Passes D-05, rejected on architecture fit — a second paid asset/storage vendor
+          alongside the already-adopted Cloudflare R2 tier means two asset-of-record
+          systems.
+        failed_rules: []
+      - name: drolosoft/immich-photo-manager
+        license: MIT
+        stars: 33
+        last_commit: "2026-07-27"
+        reason: >
+          Passes D-05, wrong shape — it wraps a self-hosted personal photo-library server
+          (geo-albums, cross-library dedup), not a programmatic generated-asset pipeline
+          feeding Printify mockups.
+        failed_rules: []
+    score: "not_applicable — no candidate reached scoring; build-in-house on absence of a suitable OSS candidate (AUDIT-03)."
+    audit_sources: [github, mcp_registry, web_search]
+    audit_sources_skipped: [smithery, glama, awesome_mcp, mcp_marketplace]
+    audit_skip_reason: >
+      D-04 time-box — the first two sources produced either a credible candidate set or a
+      clear nothing-fits signal, so the remaining four sources were not consulted.
+
+  - name: analytics
+    category: analytics
+    role_fr: "Collecte et agregation des metriques de performance."
+    status: evaluated
+    status_label: "Build in-house — agregation etsy + printify"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: build_in_house
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      An OSS search was performed first per AUDIT-03 and found nothing Etsy- or
+      Printify-shaped. Etsy API v3 does not expose daily views, visits or orders — only
+      lifetime views per listing (confirmed in the etsy/open-api discussion "Add shop
+      statistics to the Etsy API", #1386). That ceiling is independent of which tool is
+      chosen. A build-in-house analytics capability aggregates lifetime listing views plus
+      receipts and transactions from the already-adopted etsy MCP, and order/sales data from
+      the already-adopted printify MCP; no new external MCP is required because both source
+      MCPs already exist. Scraping the Etsy seller dashboard to work around the API gap is
+      out of bounds — it is a Terms-of-Service risk and contradicts VISION.md's rule against
+      unverified or invented data.
+    rejected_alternatives:
+      - name: ai.mcpanalytics/analytics
+        reason: >
+          A generic ML/statistics platform (CSV upload, GA4/GSC connect), not Etsy- or
+          Printify-shaped. Note that the similarly-named mcpanalytics.ai website is an
+          unrelated SaaS product with no MCP server at all — a pure branding collision,
+          verified by fetching the page.
+        failed_rules: []
+      - name: "com.mcparmory/google-analytics, com.profitpather/analytics, com.zenovay/analytics"
+        reason: >
+          Generic web-analytics MCPs, listed together as one entry — EtsyOS has no GA4
+          property, no Shopify store and no self-hosted tracked website; Etsy hosts the shop
+          page itself, so none of these have a data surface to read.
+        failed_rules: []
+    score: "not_applicable — no candidate reached scoring; build-in-house on absence of a suitable OSS candidate (AUDIT-03)."
+    audit_sources: [github, mcp_registry, web_search]
+    audit_sources_skipped: [smithery, glama, awesome_mcp, mcp_marketplace]
+    audit_skip_reason: >
+      D-04 time-box — the first two sources produced either a credible candidate set or a
+      clear nothing-fits signal, so the remaining four sources were not consulted.
