@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MCP Registry & Systematic Audit** — Phase 1 (shipped 2026-07-28). Full details: `.planning/milestones/v1.0-ROADMAP.md`.
-- 📋 **Next** — build `market`/`seo`/`design` MCPs + agents directly (the first real niche→draft loop), checking each against v1.0's registry inline rather than building more ecosystem tooling first. Scope with `/gsd-new-milestone`.
+- 🚧 **v1.1 Market/SEO/Design MCPs** — Phases 2-5 (in progress, scoped 2026-07-29). Wire `market`/`seo`/`higgsfield` in directly (no Adapter Layer) and chain them into the first real niche→draft-listing loop.
 
 ## Phases
 
@@ -16,11 +16,80 @@ Full goal, success criteria, and plan history archived at `.planning/milestones/
 
 </details>
 
+**v1.1 Market/SEO/Design MCPs**
+
+- [ ] **Phase 2: Higgsfield Design-Generation Unblock** - Replace the OAuth-only hosted remote with a headless in-house `@higgsfield/client` wrapper that generates a design image unattended
+- [ ] **Phase 3: Market + SEO MCP Install & Agents** - Install `market`/`seo` against their recorded install_preconditions, scope them tightly, and make `Market-Agent`/`SEO-Agent` return real scored/compliant output
+- [ ] **Phase 4: Design & Publishing Agents** - `Design-Agent` (generate + stage in R2) and `Publishing-Agent` (Printify product, Etsy draft) working as independently-invokable steps
+- [ ] **Phase 5: Niche-to-Draft Orchestration** - One `workflow_dispatch` run turns a niche keyword into an Etsy draft, with hard-fail halting, Printify compensation, and per-run logging built in
+
+## Phase Details
+
+### Phase 2: Higgsfield Design-Generation Unblock
+
+**Goal**: Design generation runs unattended from a niche+product brief, with no interactive OAuth anywhere in the path.
+**Depends on**: Nothing (v1.1's first phase; hard blocker for Phases 4-5)
+**Requirements**: HIGGS-01, HIGGS-02, HIGGS-03
+**Success Criteria** (what must be TRUE):
+
+  1. `MCP/higgsfield`'s `generate_image` returns a design image for a niche+product brief with only `HF_API_KEY`/`HF_API_SECRET` present in the environment — no browser, no OAuth prompt, no human in the loop.
+  2. `.mcp.json` no longer resolves `higgsfield` to the OAuth-only hosted remote (`mcp.higgsfield.ai/mcp`); it resolves to the in-house `MCP/higgsfield/` wrapper around `@higgsfield/client`.
+  3. A generation call that exceeds its configured timeout aborts with an explicit error rather than hanging, and re-running the same brief after a failure leaves exactly one generated artifact, not two.
+  4. `mcp-registry.yaml`'s `higgsfield` entry reads `build_in_house` with written justification (mirroring the `assets`/`analytics` precedent), and `MCP.md` still regenerates byte-identically from it via `Scripts/regen-mcp-md.mjs`.
+
+**Plans**: TBD
+
+### Phase 3: Market + SEO MCP Install & Agents
+
+**Goal**: The two registry-selected external MCPs are installed with their legitimacy actually verified at install time, tightly scoped, and answering real queries through their agents.
+**Depends on**: Nothing (independent of Phase 2 — can run in parallel)
+**Requirements**: MARKET-01, MARKET-02, SEO-01, SEO-02
+**Success Criteria** (what must be TRUE):
+
+  1. `market` and `seo` each have a recorded, install-time-dated verification artifact — npm-package/GitHub-repo identity match, tarball-vs-repo diff result, freshness re-check against the 14-day window, and (for `seo`) confirmation that commit history genuinely predates the npm publish date — not a copy of the v1.0 paper audit.
+  2. `Market-Agent` returns a niche/demand score for a human-supplied niche keyword.
+  3. `SEO-Agent` returns a title ≤140 chars, exactly 13 tags, and a description from a Printify product's description + category; a response short of that full set surfaces as a hard failure, never as partial output.
+  4. Neither `market` nor `seo` can reach the filesystem, a shell, or any Etsy/Printify write API — each is scoped to read-only access to its own declared domain API.
+
+**Plans**: TBD
+
+### Phase 4: Design & Publishing Agents
+
+**Goal**: Every pipeline step between a design brief and an Etsy draft works as an independently-invokable agent action.
+**Depends on**: Phase 2 (Higgsfield generation) and Phase 3 (Printify-facing SEO copy contract)
+**Requirements**: AGENT-01, AGENT-02, AGENT-03
+**Success Criteria** (what must be TRUE):
+
+  1. `Design-Agent`, given a niche + product brief, produces one generated image and leaves it staged in R2 via the existing `storage` MCP — the URL handed downstream comes from R2, not directly from Higgsfield.
+  2. `Publishing-Agent`, given a staged design asset, creates a real Printify product via `upload_image` → `create_product` using this milestone's explicit hardcoded niche→blueprint/category default.
+  3. `Publishing-Agent`, given SEO copy and a created Printify product, creates an Etsy listing that appears in the shop with `state=draft` — never live/active.
+  4. Each of the three steps can be invoked and verified on its own with hand-supplied inputs, before any orchestration routine exists.
+
+**Plans**: TBD
+
+### Phase 5: Niche-to-Draft Orchestration
+
+**Goal**: One niche keyword becomes an Etsy draft listing in a single traceable run, and any failure leaves no live orphaned artifact behind.
+**Depends on**: Phase 3, Phase 4
+**Requirements**: LOOP-01, LOOP-02, LOOP-03, LOOP-04
+**Success Criteria** (what must be TRUE):
+
+  1. A single `workflow_dispatch` run of `Routines/Niche-To-Draft/` with one human-supplied niche keyword produces an Etsy draft listing end to end: `Market-Agent` → `Design-Agent` → `Publishing-Agent` (Printify create) → `SEO-Agent` → `Publishing-Agent` (Etsy draft). The routine is on no cron schedule.
+  2. Injecting a malformed or empty output at any pipeline step halts the run at that step — the next step never runs, and no placeholder or partial data reaches downstream stages.
+  3. Forcing a failure at any step *after* Printify product creation succeeds leaves zero live untracked Printify products: the run deletes or quarantines the product it created.
+  4. Every run, successful or failed, writes a durable run-ID-tagged log showing which steps succeeded, which failed, and with what output — a failed run is reconstructable after the fact without re-running it.
+
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|-----------------|--------|-----------|
 | 1. MCP Registry & Systematic Audit | v1.0 | 2/2 | Complete | 2026-07-28 |
+| 2. Higgsfield Design-Generation Unblock | v1.1 | 0/? | Not started | - |
+| 3. Market + SEO MCP Install & Agents | v1.1 | 0/? | Not started | - |
+| 4. Design & Publishing Agents | v1.1 | 0/? | Not started | - |
+| 5. Niche-to-Draft Orchestration | v1.1 | 0/? | Not started | - |
 
 ## Backlog
 

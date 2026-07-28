@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Market/SEO/Design MCPs
 status: planning
-last_updated: "2026-07-28T23:04:01.287Z"
+last_updated: "2026-07-29T00:00:00.000Z"
 last_activity: 2026-07-29
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -24,10 +24,21 @@ See: .planning/PROJECT.md (updated 2026-07-28)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 2 of 5 — Higgsfield Design-Generation Unblock (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-07-29 — Milestone v1.1 started
+Status: Roadmap complete, ready to plan Phase 2
+Last activity: 2026-07-29 — v1.1 roadmap created (Phases 2-5, 14/14 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0% (0/4 v1.1 phases complete)
+
+### v1.1 Phase Tracking
+
+| Phase | Name | Requirements | Depends on | Status |
+|-------|------|--------------|------------|--------|
+| 2 | Higgsfield Design-Generation Unblock | HIGGS-01/02/03 | — | Not started |
+| 3 | Market + SEO MCP Install & Agents | MARKET-01/02, SEO-01/02 | — (parallel with 2) | Not started |
+| 4 | Design & Publishing Agents | AGENT-01/02/03 | Phase 2, Phase 3 | Not started |
+| 5 | Niche-to-Draft Orchestration | LOOP-01/02/03/04 | Phase 3, Phase 4 | Not started |
 
 ## Performance Metrics
 
@@ -63,16 +74,24 @@ Full log in PROJECT.md Key Decisions table.
 
 - v1.0 closed 2026-07-28: VISION.md governance gate narrowed the milestone to Phase 1 only (audit/registry); Phases 2-4 sit deferred in ROADMAP.md `## Backlog` (999.1-999.3).
 - v1.1 scope confirmed 2026-07-29: direct install (no Adapter Layer — 999.1 stays deferred) of market/seo/higgsfield, resolving higgsfield's auth blocker first, building the niche→draft-listing loop (market→higgsfield→Printify→seo→Etsy draft), stopping before QA/publish/analytics/learning.
+- Higgsfield fix is a *replacement*, not a repair: the OAuth-only hosted remote (`mcp.higgsfield.ai/mcp`) has no headless path; an in-house `MCP/higgsfield/` wrapper around `@higgsfield/client` (Higgsfield Cloud `HF_API_KEY`/`HF_API_SECRET`) replaces it — same shape as `MCP/storage` wrapping the S3 SDK.
+- Core-generation-only for Higgsfield this milestone — `create_character`/Soul-ID cross-product consistency deferred until multi-product collections exist.
+- Failure-handling is a Phase 5 core deliverable, not later hardening: user chose "full hard-fail + compensation, built in from the start" over a happy-path-first build.
+- Roadmap numbering continues the integer sequence at Phase 2 (v1.0 consumed only Phase 1); Backlog 999.1-999.3 are placeholders, not consumed integers.
 
 ### Pending Todos
 
-None yet.
+- Phase 2 planning needs direct SDK/API introspection of Higgsfield's tool schema (prompt structure, aspect-ratio/model params) — research reached only MEDIUM confidence via secondary sources (official docs 401'd).
+- Phase 2 install time: verify Higgsfield Cloud pricing/free-tier covers this milestone's generation volume.
+- Phase 4/5 planning needs Reda's product decision on the hardcoded niche→Printify blueprint/category default.
+- Phase 4/5: verify Printify's size ceiling for URL-based (non-base64) image uploads — only the 10MB base64 ceiling is confirmed.
 
 ### Blockers/Concerns
 
-- Higgsfield headless/service-account auth — now IN SCOPE for v1.1 (must resolve before the design-generation step of the loop can work); registry entry currently `not_yet_audited`.
+- Higgsfield headless/service-account auth — IN SCOPE for v1.1 Phase 2 (hard blocker for Phases 4-5); registry entry currently `not_yet_audited`.
+- `market`/`seo` are low-star/new packages with a live supply-chain precedent (postmark-mcp) — the registry's `decision: install` is NOT the install-time human verification their `install_preconditions` still require (Phase 3 criterion 1).
 - Pre-existing, still out of scope for v1.1 (tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence.
-- `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way (direct install, no Adapter Layer this milestone).
+- `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way and rewrites the `higgsfield` entry (direct install, no Adapter Layer this milestone).
 - `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — not directly relevant to v1.1's direct-install approach, but still unresolved.
 
 ## Deferred Items
@@ -86,9 +105,9 @@ Items acknowledged and carried forward from previous milestone close:
 ## Session Continuity
 
 Last session: 2026-07-29
-Stopped at: Milestone v1.1 started, defining requirements
+Stopped at: v1.1 roadmap created — Phases 2-5 defined, 14/14 requirements mapped
 Resume file: None
 
 ## Operator Next Steps
 
-- Define requirements, then create the roadmap for v1.1
+- `/gsd-plan-phase 2` — Higgsfield Design-Generation Unblock (Phase 3 is independent and can be planned/run in parallel)

@@ -52,19 +52,19 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HIGGS-01 | TBD | Pending |
-| HIGGS-02 | TBD | Pending |
-| HIGGS-03 | TBD | Pending |
-| MARKET-01 | TBD | Pending |
-| MARKET-02 | TBD | Pending |
-| SEO-01 | TBD | Pending |
-| SEO-02 | TBD | Pending |
-| AGENT-01 | TBD | Pending |
-| AGENT-02 | TBD | Pending |
-| AGENT-03 | TBD | Pending |
-| LOOP-01 | TBD | Pending |
-| LOOP-02 | TBD | Pending |
-| LOOP-03 | TBD | Pending |
-| LOOP-04 | TBD | Pending |
+| HIGGS-01 | Phase 2 | Mapped |
+| HIGGS-02 | Phase 2 | Mapped |
+| HIGGS-03 | Phase 2 | Mapped |
+| MARKET-01 | Phase 3 | Mapped |
+| MARKET-02 | Phase 3 | Mapped |
+| SEO-01 | Phase 3 | Mapped |
+| SEO-02 | Phase 3 | Mapped |
+| AGENT-01 | Phase 4 | Mapped |
+| AGENT-02 | Phase 4 | Mapped |
+| AGENT-03 | Phase 4 | Mapped |
+| LOOP-01 | Phase 5 | Mapped |
+| LOOP-02 | Phase 5 | Mapped |
+| LOOP-03 | Phase 5 | Mapped |
+| LOOP-04 | Phase 5 | Mapped |
 
-**Coverage:** 14/14 v1 requirements — phase mapping to be filled by the roadmapper.
+**Coverage:** 14/14 v1 requirements mapped across Phases 2-5 — no orphans, no duplicates.
