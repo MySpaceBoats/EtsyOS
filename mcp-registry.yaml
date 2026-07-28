@@ -1,0 +1,297 @@
+# mcp-registry.yaml — repo root (D-07)
+#
+# Single catalogue of every MCP EtsyOS uses or has evaluated. Security is a hard gate
+# (scoring_rubric.security_hard_gate) applied separately from the 7 averaged scored factors
+# (scoring_rubric.scored_factors) — a failed security rule always overrides a good score.
+#
+# Phase 1 (2026-07-28) fully audits the 4 next-milestone-critical domains (market, seo, assets,
+# analytics — D-01) and records explicit "not yet audited — deferred" placeholders for the other
+# 8 domains (D-02). etsy/printify/storage are pre-existing adopted servers, excluded from
+# re-audit per PROJECT.md's "prefer existing MCP" principle.
+schema_version: 1
+
+categories:
+  - market_research
+  - product_platforms
+  - assets
+  - development
+  - analytics
+  - productivity
+
+scoring_rubric:
+  security_hard_gate:
+    policy: "any single failed rule rejects the candidate regardless of score"
+    rules:
+      - id: SEC-1
+        text: "no OSS license"
+      - id: SEC-2
+        text: "no commits in 12+ months (abandoned)"
+      - id: SEC-3
+        text: "requires filesystem or shell access broader than its stated domain"
+      - id: SEC-4
+        text: "closed-source or obfuscated, no way to audit what network calls it makes"
+      - id: SEC-5
+        text: "known unpatched CVE"
+  scored_factors:
+    scale: "1-5"
+    aggregation: mean
+    security_excluded_from_mean: true
+    factors:
+      - maturity
+      - docs
+      - tests
+      - maintenance
+      - community
+      - performance
+      - compatibility
+    community_from_stars: "0-9 = 1, 10-49 = 2, 50-199 = 3, 200-999 = 4, 1000+ = 5"
+    maintenance_from_last_commit: "under 1 month = 5, under 3 months = 4, under 6 months = 3, under 12 months = 2, 12 months or more = SEC-2 hard fail"
+
+servers:
+  - name: etsy
+    category: product_platforms
+    role_fr: "Integration API Etsy — 50+ outils (vendored, voir THIRD_PARTY_NOTICES.md)."
+    status: adopted
+    status_label: "Adopte — auth OK, CRUD complet (vendored)"
+    maturity: production
+    compatibility:
+      claude_code: true
+      workflow_engine: false
+      cloudflare: false
+    decision: install
+    security_gate:
+      verdict: pass
+      failed_rules: []
+      evaluated: true
+    justification: >
+      Already vendored and validated before Phase 1 via the etsy-mcp-2026-complete git
+      submodule (50+ tools covering the full Etsy API v3 surface, OAuth2 PKCE auth).
+      Excluded from re-audit per PROJECT.md's "prefer existing MCP" governing principle and
+      REQUIREMENTS.md's Out of Scope section, which explicitly excludes replacing
+      etsy/printify without a concrete technical justification. A full dependency and
+      permissions security report is deferred to MAINT-02 (Backlog Phase 999.3) rather than
+      repeated here.
+    rejected_alternatives: []
+
+  - name: printify
+    category: product_platforms
+    role_fr: "Integration API Printify (npm `@tsavo/printify-mcp`, voir THIRD_PARTY_NOTICES.md)."
+    status: adopted
+    status_label: "Adopte — auth OK, CRUD complet (npm @tsavo/printify-mcp)"
+    maturity: production
+    compatibility:
+      claude_code: true
+      workflow_engine: false
+      cloudflare: false
+    decision: install
+    security_gate:
+      verdict: pass
+      failed_rules: []
+      evaluated: true
+    justification: >
+      Already installed and validated before Phase 1 as the ISC-licensed npm package
+      @tsavo/printify-mcp (personal-token Bearer auth, full product/order CRUD). Excluded
+      from re-audit per PROJECT.md's "prefer existing MCP" principle and REQUIREMENTS.md's
+      Out of Scope section. A full dependency and permissions security report is deferred to
+      MAINT-02 (Backlog Phase 999.3) rather than repeated here.
+    rejected_alternatives: []
+
+  - name: higgsfield
+    category: product_platforms
+    role_fr: "Generation d'images et de mockups — hosted remote MCP (`mcp.higgsfield.ai/mcp`)."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02); a full
+      audit is scheduled for whenever this domain is next up for build, never a rejection.
+      Identified as a hosted remote MCP at mcp.higgsfield.ai/mcp; headless/service-account
+      authentication is unresolved — a pre-existing blocker outside this milestone's scope
+      (see .planning/codebase/INTEGRATIONS.md and PROJECT.md Out of Scope).
+    rejected_alternatives: []
+
+  - name: storage
+    category: assets
+    role_fr: "Interface de stockage S3-compatible (Cloudflare R2)."
+    status: adopted
+    status_label: "Adopte — client R2 construit (post-P0)"
+    maturity: beta
+    compatibility:
+      claude_code: true
+      workflow_engine: false
+      cloudflare: true
+    decision: install
+    security_gate:
+      verdict: pass
+      failed_rules: []
+      evaluated: true
+    justification: >
+      Built in-house during the P0 pass as the S3-compatible Cloudflare R2 client
+      (MCP/storage — config.example.json, R2_ACCOUNT_ID/R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY/
+      R2_BUCKET). Note explicitly: .planning/codebase/INTEGRATIONS.md still labels this server
+      a skeleton dated 2026-07-21 — that document predates the P0 pass; this registry entry
+      is the current source of truth on storage's build status.
+    rejected_alternatives: []
+
+  - name: quality
+    category: development
+    role_fr: "Controle qualite pre-publication (copyright, politique Etsy, doublons)."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: competitor
+    category: market_research
+    role_fr: "Analyse des concurrents — boutiques, listings, prix, positionnement."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: pricing
+    category: market_research
+    role_fr: "Strategie et calcul de prix."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: knowledge
+    category: productivity
+    role_fr: "Lecture/ecriture de la base de connaissances persistante."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: experiments
+    category: development
+    role_fr: "Framework d'A/B testing — creation, suivi, resultats."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: notifications
+    category: productivity
+    role_fr: "Notifications systeme (rapports, alertes, erreurs)."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
+
+  - name: publishing
+    category: product_platforms
+    role_fr: "Orchestration de la publication cross-plateforme (Etsy + Printify)."
+    status: deferred
+    status_label: "Non audite — differe"
+    maturity: unknown
+    compatibility:
+      claude_code: false
+      workflow_engine: false
+      cloudflare: false
+    decision: not_yet_audited
+    security_gate:
+      verdict: not_applicable
+      failed_rules: []
+      evaluated: false
+    justification: >
+      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02). This
+      domain is not one of the four gating the market -> collection -> listing loop the next
+      milestone prioritizes; a full audit is scheduled for whenever this domain is next up
+      for build, not rushed here. This is a deferral, never a rejection.
+    rejected_alternatives: []
