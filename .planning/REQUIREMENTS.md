@@ -71,4 +71,6 @@
 | REPORT-01 | Backlog 999.3 | Deferred |
 
 **Coverage:** 14/14 v1 requirements mapped (4 active in Phase 1, 10 deferred to Backlog per VISION.md
-governance gate — see ROADMAP.md `## Backlog`). No orphans.
+governance gate — see ROADMAP.md `## Backlog`). No orphans. Phase 1's four requirements (AUDIT-01,
+AUDIT-02, AUDIT-03, REG-01) are satisfied by `mcp-registry.yaml` at the repo root and its generated
+view in `MCP.md`.
