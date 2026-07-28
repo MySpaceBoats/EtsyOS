@@ -2,7 +2,7 @@
 gsd_state_version: '1.0'
 status: planning
 progress:
-  total_phases: 4
+  total_phases: 1
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,10 +20,10 @@ See: .planning/PROJECT.md (updated 2026-07-21)
 
 ## Current Position
 
-Phase: 1 of 4 (MCP Registry & Systematic Audit)
+Phase: 1 of 1 (MCP Registry & Systematic Audit)
 Plan: 0 of TBD in current phase
 Status: Ready to plan
-Last activity: 2026-07-28 — Roadmap created, 4 phases mapped to 14 v1 requirements with 100% coverage
+Last activity: 2026-07-28 — Roadmap trimmed to Phase 1 per VISION.md governance gate; Phases 2-4 moved to Backlog (999.1-999.3)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -56,6 +56,7 @@ Recent decisions affecting current work:
 - Roadmap: Horizontal Layers structure chosen (audit → adapter layer → manager/orchestration → maintenance) over Vertical MVP slices, since this milestone is infrastructure/tooling, not independent user-facing features.
 - Roadmap: `etsy` and `printify` MCPs treated as Validated/existing — not re-audited or re-scoped by any phase.
 - Roadmap: Coarse granularity compressed the research-suggested 5-phase structure into 4 phases (merged Adapter Layer into Install Pipeline's phase; merged Research Hub into MCP Manager/Control Center's phase).
+- VISION.md (North Star) formalized 2026-07-28: success measured only by the real niche→listing→learn loop, never by MCP/agent/file count. Applying its 4-question governance gate to this milestone, Phases 2-4 were deferred to `## Backlog` in ROADMAP.md (999.1-999.3) — they produce no shop-facing value. Only Phase 1 (audit/registry) proceeds now. Next milestone after Phase 1: build market/seo/design MCPs + agents directly.
 
 ### Pending Todos
 

@@ -59,15 +59,16 @@
 | AUDIT-02 | Phase 1 | Pending |
 | AUDIT-03 | Phase 1 | Pending |
 | REG-01 | Phase 1 | Pending |
-| ADAPT-01 | Phase 2 | Pending |
-| INSTALL-01 | Phase 2 | Pending |
-| INSTALL-02 | Phase 2 | Pending |
-| MGR-01 | Phase 3 | Pending |
-| MGR-02 | Phase 3 | Pending |
-| RESEARCH-01 | Phase 3 | Pending |
-| REG-02 | Phase 3 | Pending |
-| MAINT-01 | Phase 4 | Pending |
-| MAINT-02 | Phase 4 | Pending |
-| REPORT-01 | Phase 4 | Pending |
+| ADAPT-01 | Backlog 999.1 | Deferred |
+| INSTALL-01 | Backlog 999.1 | Deferred |
+| INSTALL-02 | Backlog 999.1 | Deferred |
+| MGR-01 | Backlog 999.2 | Deferred |
+| MGR-02 | Backlog 999.2 | Deferred |
+| RESEARCH-01 | Backlog 999.2 | Deferred |
+| REG-02 | Backlog 999.2 | Deferred |
+| MAINT-01 | Backlog 999.3 | Deferred |
+| MAINT-02 | Backlog 999.3 | Deferred |
+| REPORT-01 | Backlog 999.3 | Deferred |
 
-**Coverage:** 14/14 v1 requirements mapped. No orphans.
+**Coverage:** 14/14 v1 requirements mapped (4 active in Phase 1, 10 deferred to Backlog per VISION.md
+governance gate — see ROADMAP.md `## Backlog`). No orphans.

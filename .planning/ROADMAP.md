@@ -2,7 +2,16 @@
 
 ## Overview
 
-This milestone replaces the old assumption that all 12 unbuilt domain MCPs get built in-house with a supervised, mostly-install ecosystem. Work proceeds as horizontal technical layers, assembled in dependency order: first know what exists and score it (Audit & Registry), then build the single choke point everything must pass through and the pipeline that installs into it (Adapter Layer & Install Pipeline), then make every installed MCP centrally managed, visible, and usable for cross-MCP research (MCP Manager, Research Hub & Control Center), and finally put ongoing security/update discipline and a closing report in place (Maintenance & Final Reporting). Each phase is a complete layer — nothing is user-facing-slice-shaped, because this milestone is infrastructure, not product features.
+Per `VISION.md` (North Star, 2026-07-28): success is never measured by MCP/agent/file count — only by the
+real operational loop (niche → collection → products → listings → QA → drafts → publish → learn). Applying
+that governance gate to this milestone trimmed it from 4 phases to 1: Phase 1 (audit + registry) is fast,
+prevents wasted proprietary builds, and is worth doing before scaling to 12 domains. Phases 2-4 (Adapter
+Layer, MCP Manager UI, Control Center, weekly maintenance automation) produce no shop-facing value and were
+moved to `## Backlog` below — deferred, not deleted, and worth revisiting once a first real collection ships
+or once Phase 1's results show the manual/ad-hoc approach doesn't scale.
+
+**Next after Phase 1:** build `market`/`seo`/`design` MCPs + agents directly (the first real niche-to-draft
+loop), checking each against Phase 1's registry inline rather than building more ecosystem tooling first.
 
 ## Phases
 
@@ -13,9 +22,6 @@ This milestone replaces the old assumption that all 12 unbuilt domain MCPs get b
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: MCP Registry & Systematic Audit** - Every candidate MCP across 6 categories is discovered, scored (security hard-gated), and given a documented accept/reject/build decision in `mcp-registry.yaml`.
-- [ ] **Phase 2: Adapter Layer & Supervised Install Pipeline** - No business module reaches an external service except through the Adapter Layer; retained MCPs install through a repeatable, tested pipeline (with a proprietary fallback path for domains lacking an OSS match).
-- [ ] **Phase 3: MCP Manager, Research Hub & Control Center** - Every MCP is centrally managed and visible from one Control Center screen; a Research Hub fans out research queries across multiple MCPs in parallel.
-- [ ] **Phase 4: Maintenance & Final Reporting** - A weekly auto-update routine and per-MCP security reports keep the ecosystem current; a final report closes the milestone with installed/rejected/built coverage and an evolution plan.
 
 ## Phase Details
 
@@ -30,47 +36,45 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. For any domain fragmented across multiple competing repos (e.g., Search Console, Amazon SP-API, Google Trends), exactly one is selected as the registry entry, with rejected alternatives listed and reasoned in the registry.
 **Plans**: TBD
 
-### Phase 2: Adapter Layer & Supervised Install Pipeline
+## Progress
+
+**Execution Order:**
+Phase 1 only. See `## Backlog` for deferred phases.
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. MCP Registry & Systematic Audit | 0/TBD | Not started | - |
+
+## Backlog
+
+Deferred 2026-07-28 per `VISION.md` governance gate (question 2: "necessary now or can it be deferred?").
+Not deleted — the requirement mapping and success criteria below are ready to reinstate as real phases once
+justified (e.g. after a first collection ships, or if Phase 1's audit shows manual MCP management doesn't
+scale).
+
+### Phase 999.1: Adapter Layer & Supervised Install Pipeline (BACKLOG)
 **Goal**: A single Adapter Layer is the only path from business code to any MCP, and retained MCPs from Phase 1's registry install through one repeatable, tested pipeline — with a proprietary-build path as fallback only.
-**Depends on**: Phase 1
 **Requirements**: ADAPT-01, INSTALL-01, INSTALL-02
 **Success Criteria** (what must be TRUE):
   1. Every business-facing call to `etsy`, `printify`, or any newly-installed MCP goes through `Adapters/<domain>/` — a search for direct `MCP/<domain>` imports outside the Adapter Layer returns zero matches in business/agent code.
   2. Running the install pipeline against a Phase 1 "install" decision produces, without manual steps: passing tests, a README, Workflow Engine wiring, and a Control-Center-visible entry.
   3. Attempting to install for a domain Phase 1 marked "build-in-house" instead scaffolds the proprietary path: tests, README, Docker, GitHub Actions, docs, health endpoint, metrics, versioning.
   4. Credentials for every installed MCP resolve centrally through the Adapter Layer/install pipeline rather than being hardcoded per-MCP.
-**Plans**: TBD
 
-### Phase 3: MCP Manager, Research Hub & Control Center
+### Phase 999.2: MCP Manager, Research Hub & Control Center (BACKLOG)
 **Goal**: Every installed MCP is centrally managed (install/update/monitor/health) and visible from one Control Center screen, and a Research Hub can orchestrate a single research query across multiple MCPs in parallel.
-**Depends on**: Phase 2
 **Requirements**: MGR-01, MGR-02, RESEARCH-01, REG-02
 **Success Criteria** (what must be TRUE):
   1. The MCP Manager can install, update, configure, monitor, restart, and report version/health/latency for any registered MCP, end to end.
   2. Control Center's "MCP Center" section lists every MCP with status/last-used/latency/errors/logs/config/health/usage/docs/deps, and its install/uninstall/update/restart/test/disable actions actually invoke the MCP Manager (not placeholders).
   3. A single Research Hub query fans out in parallel across multiple retained MCPs (e.g. Trends/Pinterest/Reddit/Exa/Firecrawl/Etsy/Printify) and returns a deduped, fused, scored result set.
   4. `mcp-registry.yaml` renders live in the Control Center web view, reflecting Phase 1's registry without a second hand-maintained copy.
-**Plans**: TBD
 **UI hint**: yes
 
-### Phase 4: Maintenance & Final Reporting
+### Phase 999.3: Maintenance & Final Reporting (BACKLOG)
 **Goal**: The MCP ecosystem stays current and secure without silent changes, and the milestone closes with a definitive account of what was installed, rejected, and built, plus what remains.
-**Depends on**: Phase 1, Phase 2, Phase 3
 **Requirements**: MAINT-01, MAINT-02, REPORT-01
 **Success Criteria** (what must be TRUE):
   1. A weekly auto-update routine detects new MCP versions, new candidate MCPs, and deprecated MCPs, refreshes the registry, and proposes updates for human approval — never applying them silently.
   2. Every installed MCP has a written security report covering license, dependency vulnerabilities, permissions, network access, secrets handling, and sandboxing.
   3. A final report exists listing installed MCPs, recommended-but-not-installed candidates, rejected candidates (with justification), in-house-built MCPs, a functional coverage matrix, and an evolution plan.
-**Plans**: TBD
-
-## Progress
-
-**Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. MCP Registry & Systematic Audit | 0/TBD | Not started | - |
-| 2. Adapter Layer & Supervised Install Pipeline | 0/TBD | Not started | - |
-| 3. MCP Manager, Research Hub & Control Center | 0/TBD | Not started | - |
-| 4. Maintenance & Final Reporting | 0/TBD | Not started | - |
