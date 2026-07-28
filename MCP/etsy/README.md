@@ -23,14 +23,14 @@ Etsy API v3 access for EtsyOS. Two parts:
 50+ tools across the entire Etsy API v3 surface (listings, images, inventory, shop, receipts, payments,
 reviews...) — see upstream README for the full index, or `vendor/etsy-mcp-2026-complete/src/tools/`.
 
-## ⚠️ Not read-only
+## Read-only gate
 
-Unlike the Phase 0 plan, the vendored server exposes **full CRUD** (`etsy_listing_create`,
-`etsy_listing_delete`, `etsy_receipt_update`, etc.), not just reads. There is no built-in read-only mode.
-Until the `Quality-Agent` gate exists (Phase 4), treat write tools as **off-limits by convention** — do not
-invoke them from a routine or agent prompt. This is a process discipline, not an enforced restriction; a
-proper gate (tool allowlist at the MCP client config level, or a proxying layer) is real follow-up work, not
-implemented here.
+The vendored server exposes **full CRUD** (`etsy_listing_create`, `etsy_listing_delete`,
+`etsy_receipt_update`, etc.), not just reads. `src/run.ts` routes every call through the shared proxy
+(`MCP/shared/readonlyGate.ts`), which blocks any tool the vendor didn't mark `readOnlyHint: true` in its MCP
+annotations, returning a JSON-RPC error instead of forwarding the call. Set `ALLOW_WRITES=true` in the
+environment to lift this for a specific run (e.g. once the `Quality-Agent` gate exists upstream and a
+routine is ready to publish). See `MCP/shared/tests/readonlyGate.test.ts` for the gate's own tests.
 
 ## Setup
 
@@ -50,11 +50,11 @@ npm start                  # refreshes the token if needed, execs the vendored M
 OAuth2 + PKCE (S256). `npm run authorize` is interactive, run once per Etsy account. `npm start` refreshes
 the access token automatically (60s expiry skew) before handing off to the vendored server.
 
-**Known limitation**: the refresh token is cached in a local file (`.etsy-tokens.json`, gitignored, never
-committed). On an ephemeral GitHub Actions runner this doesn't persist between runs — production needs it
-written back to a GitHub secret (`gh secret set`) or to `/Storage` (R2) at the end of each run. Not
-implemented yet; blocks any automated routine that uses this MCP server (`Printify-Sync`, `Market-Scan`,
-etc. — see ROADMAP.md Phase 1).
+**Resolved**: the refresh token is cached in a local file (`.etsy-tokens.json`, gitignored, never committed),
+which alone doesn't persist across ephemeral GitHub Actions runners. `src/remoteTokenStore.ts` mirrors it to
+R2 (via `MCP/storage`'s bucket, same `R2_*` env vars) whenever the token is refreshed, and reads it back on a
+cold local cache miss. Set the four `R2_*` vars in `.env` (or as GitHub Actions secrets) to enable it; leave
+them unset for local-only dev — behavior is identical to before.
 
 ## Updating the vendored server
 

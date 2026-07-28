@@ -2,33 +2,38 @@
 type: mcp-server
 layer: mcp
 created: 2026-07-17
-updated: 2026-07-17
-status: active
+updated: 2026-07-28
+status: phase-1-implemented
 ---
 
 # MCP — storage
 
 ## Role
 
-Interface de stockage S3-compatible (Cloudflare R2).
+S3-compatible object storage (Cloudflare R2). Used by other MCP servers/agents to persist state that must
+survive ephemeral GitHub Actions runners — starting with the Etsy refresh token (see `MCP/etsy`).
 
-## Interface
+## Setup
 
-Voir `interface.md` pour le contrat d'entree/sortie de ce serveur MCP.
+```bash
+cd MCP/storage
+npm install
+cp .env.example .env   # fill in R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET
+npm start               # stdio MCP server
+```
 
-## Configuration
+Credentials come from a Cloudflare R2 API token (Account → R2 → Manage API Tokens) scoped to the target
+bucket.
 
-Voir `config.example.json`. Aucun secret ne doit etre commite — utiliser les GitHub Actions secrets / variables d'environnement.
+## Tools
 
-## Exemples
-
-Voir `examples/`.
+See `interface.md`. 4 tools: `storage_upload`, `storage_download`, `storage_delete`, `storage_list`.
 
 ## Tests
 
-Voir `tests/`.
+`npm test` — Node's built-in test runner. No live R2 bucket is hit; tests cover config loading and error
+paths only.
 
 ## Statut
 
-`non-implemente` — squelette uniquement.
-
+Phase 1 — implemented (upload/download/delete/list against R2 via `@aws-sdk/client-s3`).

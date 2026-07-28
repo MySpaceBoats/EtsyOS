@@ -14,10 +14,18 @@
 1. Cloner le depot avec ses submodules : `git clone --recurse-submodules git@github.com:MySpaceBoats/EtsyOS.git`
    (deja clone sans `--recurse-submodules` ? lancer `git submodule update --init` apres coup)
 2. Ouvrir le dossier dans Obsidian comme Vault (racine du depot = racine du Vault)
-3. Configurer les secrets GitHub Actions (Settings > Secrets and variables > Actions) :
-   `ETSY_CLIENT_ID`, `ETSY_SHOP_ID`, `PRINTIFY_API_KEY`, `PRINTIFY_SHOP_ID`, `HIGGSFIELD_API_KEY`,
-   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
-4. Verifier que les workflows `.github/workflows/health.yml` s'executent correctement
+3. Configurer les secrets GitHub Actions (Settings > Secrets and variables > Actions) — **etape a la charge du
+   owner, aucune valeur ne peut etre generee depuis le code** :
+   - `ETSY_CLIENT_ID`, `ETSY_SHOP_ID` — depuis developer.etsy.com (creer une app), puis `npm run authorize`
+     en local une fois pour obtenir le shop ID
+   - `PRINTIFY_API_KEY`, `PRINTIFY_SHOP_ID` — Printify > My Profile > Connections > Generate personal access
+     token
+   - `HIGGSFIELD_API_KEY` — non applicable, connecteur distant (auth via compte Higgsfield)
+   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` — Cloudflare dashboard >
+     R2 > Manage API Tokens (scoper le token au bucket cible)
+4. Verifier que le workflow `.github/workflows/health.yml` s'execute correctement (`workflow_dispatch` pour
+   le lancer a la demande) — tant que l'etape 3 n'est pas faite, `etsy`/`printify`/`storage` y apparaissent
+   comme `SKIPPED`, pas `FAIL` ; voir `Routines/Health-Check/README.md`
 5. Suivre ROADMAP.md pour l'ordre d'implementation des MCP et agents
 
 ## Configuration locale (Claude Code)
@@ -25,11 +33,12 @@
 Aucun secret n'est stocke dans le repo. Utiliser les variables d'environnement du runner GitHub Actions ou
 un fichier `.env` local non commite (voir `.gitignore`).
 
-## MCP — Etsy et Printify (Phase 1)
+## MCP — Etsy, Printify et Storage (Phase 1)
 
-Les deux serveurs sont vendored depuis des projets MCP existants plutot que construits maison — voir
-THIRD_PARTY_NOTICES.md. **Aucun des deux n'est en lecture seule** : voir la section "⚠️ Not read-only" de
-chaque README avant de les utiliser depuis un agent.
+Etsy et Printify sont vendored depuis des projets MCP existants plutot que construits maison — voir
+THIRD_PARTY_NOTICES.md. Aucun des trois serveurs n'est en lecture seule cote API sous-jacente (CRUD complet),
+mais chacun passe par le read-only gate partage (`MCP/shared/readonlyGate.ts`), qui bloque tout tool non
+explicitement marque read-only (`ALLOW_WRITES=true` pour lever le blocage). Voir le README de chaque serveur.
 
 ```bash
 # Etsy — submodule + OAuth2 PKCE, one-time
@@ -46,7 +55,14 @@ cd ../printify
 npm install
 cp .env.example .env      # renseigner PRINTIFY_API_KEY (Printify > My Profile > Connections)
 npm start
+
+# Storage — R2 (S3-compatible), utilise par Etsy pour mirrorer le refresh token en CI
+cd ../storage
+npm install
+cp .env.example .env      # renseigner R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET
+npm start
 ```
 
-Une fois les deux `.env` remplis, `.mcp.json` a la racine du depot les enregistre automatiquement aupres de
-Claude Code (avec `higgsfield`, en mode connecteur distant — auth via compte Higgsfield, pas de cle API).
+Une fois les `.env` remplis, `.mcp.json` a la racine du depot enregistre automatiquement `etsy`, `printify` et
+`storage` aupres de Claude Code (avec `higgsfield`, en mode connecteur distant — auth via compte Higgsfield,
+pas de cle API).

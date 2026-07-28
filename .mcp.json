@@ -8,6 +8,10 @@
       "command": "npm",
       "args": ["--prefix", "MCP/printify", "start"]
     },
+    "storage": {
+      "command": "npm",
+      "args": ["--prefix", "MCP/storage", "start"]
+    },
     "higgsfield": {
       "type": "http",
       "url": "https://mcp.higgsfield.ai/mcp"

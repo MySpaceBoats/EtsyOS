@@ -11,13 +11,16 @@ status: phase-1-vendored
 ## Role
 
 Printify API access via the published npm package
-[`@tsavo/printify-mcp`](https://github.com/TSavo/printify-mcp) (ISC license). No custom code needed — this
-folder is a thin dependency + env wrapper.
+[`@tsavo/printify-mcp`](https://github.com/TSavo/printify-mcp) (ISC license). `src/run.ts` is a thin wrapper
+that execs the vendored binary through the shared read-only gate (see below).
 
-## ⚠️ Not read-only
+## Read-only gate
 
-Exposes full CRUD (product create/update/delete/publish, image upload), not just reads. Same caveat as
-`MCP/etsy` — treat write tools as off-limits by convention until the `Quality-Agent` gate exists (Phase 4).
+The vendored binary exposes full CRUD (`create_product`, `update_product`, `delete_product`,
+`publish_product`, `upload_image`, ...), not just reads, and carries no MCP tool annotations to distinguish
+them. `src/run.ts` routes every call through `MCP/shared/readonlyGate.ts`, which allows only tools whose
+name starts with `get_` or `list_`, blocking everything else unless `ALLOW_WRITES=true` is set — e.g. once
+the `Quality-Agent` gate exists upstream and a routine is ready to publish.
 
 ## Setup
 
@@ -25,15 +28,15 @@ Exposes full CRUD (product create/update/delete/publish, image upload), not just
 cd MCP/printify
 npm install
 cp .env.example .env   # Printify > My Profile > Connections > Generate personal access token
-npm start                # runs the `printify-mcp` bin (stdio)
+npm start                # runs the vendored `printify-mcp` bin through the read-only gate (stdio)
 ```
 
 ## Tools
 
 Shop management, product CRUD, blueprint/variant browsing, image upload, plus optional AI image generation
 (Replicate) — full list in the
-[upstream README](https://github.com/TSavo/printify-mcp#available-tools). Out of scope for Phase 1: only
-auth + the read tools (`list shops`, `list products`, catalog browsing) should be used until Phase 4.
+[upstream README](https://github.com/TSavo/printify-mcp#available-tools). Write tools are blocked by the
+read-only gate above until `ALLOW_WRITES=true` is set.
 
 ## Auth
 
@@ -46,9 +49,11 @@ Bump the pinned version in `package.json` (`@tsavo/printify-mcp`), then `npm ins
 
 ## Tests
 
-`npm test` — smoke-tests the `printify-mcp` binary against a real MCP `initialize` handshake (Node's
-built-in test runner, no framework).
+`npm test` — smoke-tests the `printify-mcp` binary against a real MCP `initialize` handshake, plus a
+read-only gate test confirming a write tool (`create_product`) is blocked by default (Node's built-in test
+runner, no framework).
 
 ## Statut
 
-Phase 1 — auth wired to the upstream `@tsavo/printify-mcp` package, smoke-tested end to end.
+Phase 1 — auth wired to the upstream `@tsavo/printify-mcp` package, smoke-tested end to end, write tools
+blocked by the read-only gate.
