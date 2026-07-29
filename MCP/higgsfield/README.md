@@ -10,8 +10,13 @@ status: phase-2-implemented
 
 ## Role
 
-Image generation via Higgsfield Flux (square 1:1 print-safe default) — in-house wrapper around
-`@higgsfield/client` v2. Consumed by `Design-Agent` in Phase 4.
+Image generation via Higgsfield Popcorn Auto (square 1:1 print-safe default) — in-house wrapper
+around `@higgsfield/client` v2. Consumed by `Design-Agent` in Phase 4.
+
+D-01's original default was Flux; a live `GET /models` call on 2026-07-29 confirmed no Flux-branded
+model exists on this account/API (13 models total). Reda approved Popcorn Auto
+(`higgsfield-ai/popcorn/auto`) as the replacement default the same day — closest fast/general-purpose
+text2image match to the original intent.
 
 ## Setup
 

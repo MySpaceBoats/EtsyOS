@@ -6,7 +6,7 @@ Local stdio MCP server.
 
 | Tool | Read-only | Description |
 |---|---|---|
-| `generate_image` | non | Flux text-to-image, square 1:1 default, 60s poll cap |
+| `generate_image` | non | Popcorn Auto text-to-image, square 1:1 default, 60s poll cap |
 | `get_generation_status` | oui | Verifie le statut d'une generation par `request_id` |
 
 ## Schema d'entree

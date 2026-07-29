@@ -3,7 +3,12 @@ import axios from "axios";
 import { createHiggsfieldClient } from "@higgsfield/client/v2";
 
 export const HIGGSFIELD_BASE_URL = "https://platform.higgsfield.ai";
-export const FLUX_ENDPOINT = "flux-pro/kontext/max/text-to-image";
+/**
+ * D-01's original default was Flux — confirmed unavailable on this account/API (live `GET /models`
+ * on 2026-07-29 returned 13 models, zero Flux-branded). Owner-approved replacement default:
+ * Popcorn Auto, the closest fast/general-purpose text2image match to D-01's original intent.
+ */
+export const DEFAULT_MODEL_ENDPOINT = "higgsfield-ai/popcorn/auto";
 export const POLL_INTERVAL_MS = 2000;
 export const TIMEOUT_MS = 60_000;
 export const DEFAULT_ASPECT_RATIO = "1:1";
@@ -98,7 +103,7 @@ export class HiggsfieldClient {
       deps.kickoff ??
       (async (input) => {
         const client = createHiggsfieldClient({ apiKey: creds.apiKey, apiSecret: creds.apiSecret });
-        const response = await client.subscribe(FLUX_ENDPOINT, { input, withPolling: false });
+        const response = await client.subscribe(DEFAULT_MODEL_ENDPOINT, { input, withPolling: false });
         return { request_id: response.request_id };
       });
 

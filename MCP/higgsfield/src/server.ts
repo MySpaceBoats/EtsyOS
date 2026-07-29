@@ -13,7 +13,7 @@ export function buildServer(client: HiggsfieldClient): McpServer {
     "generate_image",
     {
       description:
-        "Generate a design image via Higgsfield Flux (square 1:1, print-safe default). " +
+        "Generate a design image via Higgsfield Popcorn Auto (square 1:1, print-safe default). " +
         "Costs Higgsfield credits per call.",
       inputSchema: {
         prompt: z
