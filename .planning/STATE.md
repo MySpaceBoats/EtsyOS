@@ -2,17 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Market/SEO/Design MCPs
-current_phase: 2
-status: planning
-stopped_at: "Phase 2: context+research+patterns committed; gsd-planner spawned in background, PLAN.md not yet written (session wrapped up before it returned)"
-last_updated: "2026-07-29T00:19:18.429Z"
+current_phase: 02
+current_phase_name: higgsfield-design-generation-unblock
+status: executing
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-07-29T11:06:29.004Z"
 last_activity: 2026-07-29
-last_activity_desc: v1.1 roadmap created (Phases 2-5, 14/14 requirements mapped)
+last_activity_desc: Phase 02 execution started
 progress:
   total_phases: 7
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 1
   percent: 0
 ---
 
@@ -23,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-28)
 
 **Core value:** Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen.
-**Current focus:** Milestone v1.1 — wire up market/seo/higgsfield MCPs and build the niche→draft-listing loop
+**Current focus:** Phase 02 — higgsfield-design-generation-unblock
 
 ## Current Position
 
-Phase: 2 of 5 — Higgsfield Design-Generation Unblock (not started)
-Plan: —
-Status: Roadmap complete, ready to plan Phase 2
-Last activity: 2026-07-29 — v1.1 roadmap created (Phases 2-5, 14/14 requirements mapped)
+Phase: 02 (higgsfield-design-generation-unblock) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-07-29 — Phase 02 execution started
 
 Progress: [░░░░░░░░░░] 0% (0/4 v1.1 phases complete)
 
@@ -68,6 +69,7 @@ Progress: [░░░░░░░░░░] 0% (0/4 v1.1 phases complete)
 
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
+| Phase 02 P01 | 15min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -81,6 +83,8 @@ Full log in PROJECT.md Key Decisions table.
 - Core-generation-only for Higgsfield this milestone — `create_character`/Soul-ID cross-product consistency deferred until multi-product collections exist.
 - Failure-handling is a Phase 5 core deliverable, not later hardening: user chose "full hard-fail + compensation, built in from the start" over a happy-path-first build.
 - Roadmap numbering continues the integer sequence at Phase 2 (v1.0 consumed only Phase 1); Backlog 999.1-999.3 are placeholders, not consumed integers.
+- [Phase ?]: MCP/higgsfield built as an in-house @higgsfield/client v2 wrapper (env-only HF_API_KEY/HF_API_SECRET auth); run.ts deliberately not wrapped in the shared read-only gate, per ROADMAP Phase 2 criterion 1
+- [Phase ?]: get_generation_status is hand-rolled HTTP (no public SDK status-check method exists in @higgsfield/client v2); idempotency state is in-process only, cross-process durability deferred
 
 ### Pending Todos
 
@@ -107,9 +111,9 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-29T00:19:18.424Z
-Stopped at: Phase 2: context+research+patterns committed; gsd-planner spawned in background, PLAN.md not yet written (session wrapped up before it returned)
-Resume file: .planning/phases/02-higgsfield-design-generation-unblock/02-RESEARCH.md
+Last session: 2026-07-29T11:06:29.000Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
