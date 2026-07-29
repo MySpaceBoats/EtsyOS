@@ -4,7 +4,7 @@
 
 ### Higgsfield Design Generation
 
-- [x] **HIGGS-01**: Headless/service-account auth resolved — an in-house `MCP/higgsfield/` wrapper around the official `@higgsfield/client` SDK, authenticated via Higgsfield Cloud's `HF_API_KEY`/`HF_API_SECRET`, replaces the OAuth-only hosted remote MCP entry in `.mcp.json`
+- [ ] **HIGGS-01**: Headless/service-account auth resolved — an in-house `MCP/higgsfield/` wrapper around the official `@higgsfield/client` SDK, authenticated via Higgsfield Cloud's `HF_API_KEY`/`HF_API_SECRET`, replaces the OAuth-only hosted remote MCP entry in `.mcp.json`
 - [ ] **HIGGS-02**: `mcp-registry.yaml`'s `higgsfield` entry updated from `not_yet_audited`/`deferred` to `build_in_house` with justification, mirroring the `assets`/`analytics` precedent
 - [ ] **HIGGS-03**: `MCP/higgsfield` generates a single design image from a niche+product brief (`generate_image` + `get_generation_status` polling), with an explicit timeout and idempotent retry — no unbounded hang, no duplicate-artifact creation on retry
 

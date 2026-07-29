@@ -1,42 +1,43 @@
 ---
 phase: 02-higgsfield-design-generation-unblock
-verified: 2026-07-29T00:00:00Z
+verified: 2026-07-29T18:00:00Z
 status: gaps_found
-score: 3/5 must-haves verified
+score: 7/8 truths verified
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 5/8 (frontmatter previously summarized as 3/5 core must-haves)
+  gaps_closed:
+    - "The idempotency cache key uniquely identifies each (prompt, aspect_ratio) pair — hashKey() now hashes JSON.stringify([prompt, aspectRatio]); a regression test proves it fails against the old `${prompt}::${aspectRatio}` join (1 !== 2) and passes against the fix (kickoffs.length === 2, distinct request_id/url pairs). 02-REVIEW.md's CR-01 confirmed closed on independent re-review."
+    - "D-01 Flux -> Popcorn Auto drift in mcp-registry.yaml/MCP.md (previously truth #6, 'mostly verified with known drift', WR-01) is now fully resolved — 'Flux' is gone from both governance files, 'Popcorn Auto' present in both, MCP.md regeneration confirmed idempotent, and the historical Flux reference deliberately survives in higgsfieldClient.ts's header comment and README.md as the amendment's audit trail."
+  gaps_remaining:
+    - "No live credentialed generate_image call has ever succeeded. Plan 02-04 Task 3 re-ran npm --prefix MCP/higgsfield run probe:live exactly once with the same .env credentials as 02-03's attempt and received the identical result: {\"error\":\"Not enough credits\",\"type\":\"NotEnoughCreditsError\"}, exit code 1. This is an external Higgsfield Cloud account-credit blocker, not a code defect — registry maturity correctly stays `unknown`, not bumped to `beta`, and no dated success sentence was fabricated."
+  regressions: []
 gaps:
   - truth: "Live credentialed generate_image call returns a real image URL using only HF_API_KEY/HF_API_SECRET, no browser, no OAuth, no human in the loop (ROADMAP Phase 2 Success Criterion 1; HIGGS-03's core deliverable)"
     status: failed
-    reason: "Every live probe attempt to date (original FLUX_ENDPOINT string, then the owner-approved higgsfield-ai/popcorn/auto default, across two separate HF_API_KEY/HF_API_SECRET credential sets) returned either model_not_found or 403 not_enough_credits. No real image URL has ever been produced by MCP/higgsfield. This is an external Higgsfield-Cloud-account-credit blocker, not a code defect — but the phase goal ('design generation runs unattended from a niche+product brief') has never been observed true end-to-end in the codebase or any recorded run."
+    reason: "Re-tested once this plan (Branch B of 02-04 Task 3, per the plan's own conditional design): npm --prefix MCP/higgsfield run probe:live still returns 403 not_enough_credits on higgsfield-ai/popcorn/auto, the cheapest available model. Identical outcome to every prior attempt across two credential sets and three models. No code or credential change occurred between the 02-03 attempt and this one. This is a real, external, unresolved blocker on Reda's Higgsfield Cloud account balance — not a regression, not a new finding, and not fixable in code."
     artifacts:
       - path: "MCP/higgsfield/src/liveProbe.ts"
-        issue: "Exists, is correctly implemented (real network path, no injected fakes, never prints credentials), and was actually run multiple times — but every invocation has failed on account credits/model availability, never on code"
+        issue: "Exists, correctly implemented, was not modified or re-written this plan (as instructed) — ran exactly once per the plan's Branch A/B contract and correctly took Branch B"
     missing:
       - "Reda must top up the Higgsfield Cloud account's credit balance at cloud.higgsfield.ai (or upgrade plan) so at least one higgsfield-ai/popcorn/auto generation (~1.47 credits) succeeds"
       - "Re-run npm --prefix MCP/higgsfield run probe:live until it exits 0 with a real https:// image URL"
-      - "Only then can plan 02-03 Task 2 (dated live-call evidence in mcp-registry.yaml, maturity bump to beta) be attempted"
-  - truth: "The idempotency cache key uniquely identifies each (prompt, aspect_ratio) pair, so two unrelated generation requests can never collide and silently return each other's cached image (HIGGS-03 / D-05's correctness guarantee)"
-    status: failed
-    reason: "02-REVIEW.md's CR-01 finding (already on record, not re-discovered here — confirmed still present and unfixed in the current codebase) stands: HiggsfieldClient.hashKey() at MCP/higgsfield/src/higgsfieldClient.ts hashes `${prompt}::${aspectRatio}` with an unescaped, non-length-prefixed delimiter. Two different (prompt, aspect_ratio) pairs whose concatenation collides on the literal substring '::' (e.g. generateImage('a::b','c') vs generateImage('a','b::c')) produce the identical SHA-256 digest and therefore the identical cache key in both `jobs` and `inFlight` — the second call silently returns the first call's image, not an error. This undermines the same idempotency guarantee ROADMAP Success Criterion 3 and D-05 require, even though the narrower unit-tested scenario (exact same prompt+aspect_ratio retried) passes correctly."
-    artifacts:
-      - path: "MCP/higgsfield/src/higgsfieldClient.ts"
-        issue: "hashKey() (private method, ~line 150) still concatenates prompt + '::' + aspectRatio unescaped — unfixed since 02-REVIEW.md flagged it critical"
-    missing:
-      - "Hash prompt and aspectRatio independently and unambiguously — e.g. length-prefix each field before hashing, or hash JSON.stringify([prompt, aspectRatio]) — so no prompt text can produce a colliding key"
+      - "Only then can the registry maturity bump to beta (and REQUIREMENTS.md's HIGGS-02/HIGGS-03 checkboxes) be honestly completed"
 deferred: []
 human_verification:
-  - test: "Once Higgsfield Cloud credits are topped up and probe:live succeeds, open the returned image URL and confirm it is a usable square (1:1) print-on-demand design — correct framing, no watermark, adequate resolution for a Printify blueprint (this is 02-03-PLAN.md's own <human-check>, never reached because the probe has never succeeded)"
+  - test: "Once Higgsfield Cloud credits are topped up and probe:live succeeds, open the returned image URL and confirm it is a usable square (1:1) print-on-demand design — correct framing, no watermark, adequate resolution for a Printify blueprint (02-04-PLAN.md Task 3's own deferred <human-check>, still unreachable because the probe still fails on credits)"
     expected: "A real, print-usable square design image, confirming D-01's Popcorn Auto replacement default actually meets the original Flux-era intent"
-    why_human: "Visual/print-quality judgment cannot be verified programmatically; the plan itself defers this to a human check gated on a successful live call, which has not yet occurred"
+    why_human: "Visual/print-quality judgment cannot be verified programmatically; still gated on a successful live call, which has not yet occurred"
 ---
 
-# Phase 2: Higgsfield Design-Generation Unblock Verification Report
+# Phase 2: Higgsfield Design-Generation Unblock Verification Report (Re-verification after gap-closure plan 02-04)
 
 **Phase Goal:** Design generation runs unattended from a niche+product brief, with no interactive OAuth anywhere in the path.
 **Verified:** 2026-07-29
 **Status:** gaps_found
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after gap-closure plan 02-04 (commits `e65ffbc`, `3f0190b`, `044d413`, `771bc77`)
 
 ## Goal Achievement
 
@@ -44,102 +45,96 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | `.mcp.json` no longer resolves `higgsfield` to the OAuth-only hosted remote; resolves to the in-house `MCP/higgsfield/` wrapper (ROADMAP SC2, HIGGS-01) | ✓ VERIFIED | `node -e` check confirms `mcpServers.higgsfield` = `{command: "npm", args: ["--prefix","MCP/higgsfield","start"]}`, no `type`/`url` keys. `grep -rIl 'mcp\.higgsfield\.ai'` across `MCP/higgsfield` and `.mcp.json` returns 0 files. |
-| 2 | `MCP/higgsfield`'s `generate_image`/`get_generation_status` are implemented with env-only creds, a 60s poll cap, and idempotent-retry-by-prior-job-status, all covered by passing unit tests with injected fakes (code-level half of ROADMAP SC1 + SC3, HIGGS-01/HIGGS-03) | ✓ VERIFIED | `npm --prefix MCP/higgsfield test` → 12/12 pass (11 unit + 1 smoke) confirmed live in this session. `npm run typecheck` exits 0. Smoke test asserts `serverInfo.name === "@etsyos/higgsfield"` with only `HF_API_KEY`/`HF_API_SECRET` set, no prompt/TTY. |
-| 3 | `mcp-registry.yaml`'s higgsfield entry reads `decision: build_in_house`, `status: evaluated`, with a non-empty justification, and `MCP.md` still regenerates byte-identically (ROADMAP SC4, HIGGS-02) | ✓ VERIFIED | Confirmed by direct read of `mcp-registry.yaml` and `node Scripts/regen-mcp-md.mjs` → "MCP.md already up to date (15 servers)"; `git diff --stat -- MCP.md` empty. |
-| 4 | The registry justification honestly records the D-07 live-test state as pending — no claimed success date, and `maturity` stays `unknown`, never bumped to `beta` | ✓ VERIFIED | Justification text ends "...the live generate_image call is pending credentials per D-06, not yet performed." No `20\d\d-\d\d-\d\d` date pattern present. `maturity: unknown` confirmed by direct read. |
-| 5 | Plan 02-03 Task 2 (registry maturity bump to `beta`, dated success sentence) was correctly never run, per the plan's own prohibition ("MUST NOT record a live-call success date... unless a real credentialed call actually returned an image URL") | ✓ VERIFIED | No date/success wording present in the justification; `maturity` unchanged. `MCP.md`'s Statut prose still reads `etsy`, `printify`, `storage`, `higgsfield` built / 11 skeletons — unchanged from plan 02-02, consistent with Task 2 never running. |
-| 6 | D-01's owner-approved amendment (Flux → `higgsfield-ai/popcorn/auto`) is applied consistently in code and docs | ⚠️ Mostly VERIFIED, with a known drift | `higgsfieldClient.ts` exports `DEFAULT_MODEL_ENDPOINT = "higgsfield-ai/popcorn/auto"` with a dated comment; `grep -rn Flux MCP/higgsfield/src` returns nothing outside the explanatory historical comment. **However** `mcp-registry.yaml`'s `role_fr` field (and the `MCP.md` row generated from it) still reads "Generation d'images (Flux)..." — this is 02-REVIEW.md's WR-01 finding, confirmed still unresolved. Non-blocking (registry `justification` text itself is current), but a real, already-flagged documentation drift. |
-| 7 | A live credentialed `generate_image` call, with only `HF_API_KEY`/`HF_API_SECRET` present, returns a real Higgsfield image URL within the 60s cap, no browser/OAuth, no human in the loop (ROADMAP SC1, HIGGS-03's core functional deliverable) | ✗ FAILED | No live call has ever succeeded. Session 1: `FLUX_ENDPOINT` 404'd (`model_not_found`); every model tried returned `403 not_enough_credits`. Session 2 (fresh credentials + owner-approved Popcorn Auto swap): confirmed via live `GET /models` that zero Flux-branded models exist (13 models total); re-ran `probe:live` against Popcorn Auto — still `403 not_enough_credits`. Confirmed via `STATE.md`'s Blockers/Concerns entry and `02-03-SUMMARY.md`'s own honest admission ("HIGGS-02 and HIGGS-03 remain not satisfied — no live generate_image call has ever succeeded"). |
-| 8 | The idempotency cache key (`hashKey`) uniquely identifies each `(prompt, aspect_ratio)` pair so unrelated requests can never collide on cached results (HIGGS-03/D-05 correctness guarantee) | ✗ FAILED | 02-REVIEW.md's CR-01 (critical, already on record) confirmed still present and unfixed in the current `MCP/higgsfield/src/higgsfieldClient.ts`: `hashKey()` concatenates `${prompt}::${aspectRatio}` with an unescaped delimiter, so a prompt containing the literal substring `"::"` can collide with a genuinely different request and silently return the wrong cached image. |
+| 1 | `.mcp.json` no longer resolves `higgsfield` to the OAuth-only hosted remote; resolves to the in-house `MCP/higgsfield/` wrapper (ROADMAP SC2, HIGGS-01) | ✓ VERIFIED (regression check, unchanged) | `mcpServers.higgsfield` still `{command: npm, args: [--prefix, MCP/higgsfield, start]}`; not touched by 02-04. |
+| 2 | `MCP/higgsfield`'s `generate_image`/`get_generation_status` are implemented with env-only creds, a 60s poll cap, and idempotent-retry-by-prior-job-status, all covered by passing unit tests with injected fakes (code-level half of ROADMAP SC1 + SC3, HIGGS-01/HIGGS-03) | ✓ VERIFIED | `npm --prefix MCP/higgsfield test` re-run live this session: `# tests 13 / # pass 13 / # fail 0` (12 pre-existing + 1 new CR-01 regression). `npm run typecheck` exits 0. |
+| 3 | `mcp-registry.yaml`'s higgsfield entry reads `decision: build_in_house`, `status: evaluated`, with a non-empty justification, and `MCP.md` still regenerates byte-identically (ROADMAP SC4, HIGGS-02) | ✓ VERIFIED | Confirmed live by direct read and `node Scripts/regen-mcp-md.mjs` -> "MCP.md already up to date (15 servers)"; `git diff --exit-code MCP.md` clean. |
+| 4 | The registry justification honestly records the D-07 live-test state as pending — no claimed success date, and `maturity` stays `unknown`, never bumped to `beta` | ✓ VERIFIED | Justification text still ends "...the live generate_image call is pending credentials per D-06, not yet performed." `maturity: unknown` confirmed by direct read. Biconditional (`maturity: beta` iff dated justification) holds — both absent. |
+| 5 | Plan 02-04 Task 3's registry maturity bump to `beta` was correctly run only on real success, and correctly skipped on this attempt's failure (Branch B) | ✓ VERIFIED | No date/success wording present in the justification; `maturity` unchanged from prior verification. `mcp-registry.yaml`/`README.md` are byte-identical to the state Task 2 left them in (per SUMMARY's `git diff --exit-code` claim, independently confirmed no dated sentence or `beta` string exists in the file). |
+| 6 | D-01's owner-approved amendment (Flux -> `higgsfield-ai/popcorn/auto`) is applied consistently in code **and** docs, with no stale registry/`MCP.md` drift (previously truth #6, "mostly verified with known drift" / WR-01) | ✓ VERIFIED — **gap closed** | `grep -i flux mcp-registry.yaml MCP.md` -> 0 hits; both files now say "Popcorn Auto". `MCP.md` regeneration confirmed idempotent. The historical "Flux" mention deliberately survives in `higgsfieldClient.ts:7-8`'s header comment and `README.md:16` as the amendment's audit trail — confirmed by direct read, this is documentation, not drift. |
+| 7 | A live credentialed `generate_image` call, with only `HF_API_KEY`/`HF_API_SECRET` present, returns a real Higgsfield image URL within the 60s cap, no browser/OAuth, no human in the loop (ROADMAP SC1, HIGGS-03's core functional deliverable) | ✗ FAILED — **unchanged, external blocker** | Plan 02-04 Task 3 re-ran `probe:live` exactly once (per its own Branch A/B contract, no retry loop): `{"error":"Not enough credits","type":"NotEnoughCreditsError"}`, exit 1. Identical failure mode to every prior attempt. `STATE.md`'s Blockers/Concerns section carries a fresh 2026-07-29 re-check bullet recording this. Not re-run again in this verification pass — re-running would spend real paid-API credits against an account already confirmed insufficient, with a known, reproducible, unchanged outcome; would violate the "no side effects" spot-check constraint for no new evidence. |
+| 8 | The idempotency cache key (`hashKey`) uniquely identifies each `(prompt, aspect_ratio)` pair so unrelated requests can never collide on cached results (HIGGS-03/D-05 correctness guarantee, previously truth #8 / CR-01, FAILED) | ✓ VERIFIED — **gap closed** | Direct read of `MCP/higgsfield/src/higgsfieldClient.ts:157-159` confirms `hashKey()` now returns `createHash("sha256").update(JSON.stringify([prompt, aspectRatio])).digest("hex")` — the unescaped `${prompt}::${aspectRatio}` join is gone from executable code (only survives, correctly, inside comment prose). The regression test (`higgsfieldClient.test.ts:211-238`) drives the public `generateImage()` API — not the private hash — with `generateImage("retro::poster","1:1")` then `generateImage("retro","poster::1:1")` (two pairs whose old-derivation concatenation collided) and asserts `kickoffs.length === 2`, `first.request_id !== second.request_id`, `first.url !== second.url`. Ran live this session: passes. The two pre-existing idempotency tests (identical-repeat reuses prior job; concurrent identical calls dedupe via `inFlight`) are byte-unchanged in the diff (`git show e65ffbc` confirms the diff is confined to `hashKey()`'s body/comment + the one new test) and still pass. 02-REVIEW.md's independent re-review (committed `771bc77`) reached the same conclusion by grepping the whole `src/` tree for any other unescaped-join pattern — none found. |
 
-**Score:** 5/8 truths fully verified (2 failed, 1 verified-with-known-drift). Roadmap-level: 3/4 Success Criteria fully verified (SC2, SC3 code-level, SC4); SC1 (the phase's central "generation actually works unattended" claim) is not met.
+**Score:** 7/8 truths fully verified (1 failed — the external credits blocker). Up from 5/8 (previous verification) / 3/5 (previous verification's core-must-have frontmatter score). Both gaps the prior verification recorded have been addressed: the idempotency correctness gap is genuinely closed with proof-by-regression-test; the live-call gap was honestly re-tested once and remains open, as expected.
+
+Roadmap-level: 3/4 Success Criteria fully verified (SC2, SC3 code-level + now-correctness-proven, SC4); SC1 (the phase's central "generation actually works unattended, end to end" claim) is still not met — this is the one truth blocking a `passed` status, and it is blocked by something outside this codebase's control.
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `MCP/higgsfield/package.json` | manifest w/ deps + scripts incl. `probe:live` | ✓ VERIFIED | `@higgsfield/client`, `@modelcontextprotocol/sdk`, `axios`, `zod`; `start`/`typecheck`/`test`/`probe:live` scripts all present |
-| `MCP/higgsfield/tsconfig.json` | NodeNext/strict, mirrors `MCP/storage` | ✓ VERIFIED | present, `tsc -p . --noEmit` exits 0 |
-| `MCP/higgsfield/.env.example` | documents `HF_API_KEY`/`HF_API_SECRET`, no values | ✓ VERIFIED | present |
-| `MCP/higgsfield/src/higgsfieldClient.ts` | creds, 60s poll, idempotent generate | ✓ VERIFIED (with CR-01 open, see truth #8) | present, substantive, exports all required symbols (`higgsfieldCredsFromEnv`, `HiggsfieldClient`, `HiggsfieldTimeoutError`, `HiggsfieldGenerationError`, `DEFAULT_MODEL_ENDPOINT`, `TIMEOUT_MS`, `POLL_INTERVAL_MS`) |
-| `MCP/higgsfield/src/server.ts` | registers `generate_image`/`get_generation_status` | ✓ VERIFIED | `grep -c registerTool` = 2; `readOnlyHint: true` appears exactly once (get_generation_status only) |
-| `MCP/higgsfield/src/run.ts` | stdio entry point | ✓ VERIFIED | wired, no readonly-gate import (documented, deliberate) |
-| `MCP/higgsfield/tests/higgsfieldClient.test.ts` | unit tests | ✓ VERIFIED | 11 tests, all passing |
-| `MCP/higgsfield/tests/smoke.test.ts` | handshake smoke test | ✓ VERIFIED | 1 test, passing |
-| `MCP/higgsfield/src/liveProbe.ts` | one-shot live probe | ✓ VERIFIED (exists, correct) — but **never produced a success** | Correctly implemented, no credential leakage, real network path confirmed by code read; every recorded run failed on external blockers, not code |
-| `.mcp.json` | local wrapper entry | ✓ VERIFIED | confirmed live in this session |
-| `mcp-registry.yaml` | `build_in_house`/`evaluated` w/ justification | ✓ VERIFIED (honest, `maturity: unknown`) | confirmed live in this session |
-| `MCP.md` | regenerated table row | ✓ VERIFIED, with drift | table row still says "Flux" (WR-01, unresolved) |
-| `.planning/codebase/{STACK,INTEGRATIONS,CONCERNS}.md` | corrected maps | ✓ VERIFIED | `HIGGSFIELD_API_KEY` absent, `HF_API_SECRET` present, CONCERNS.md headless-auth entry marked resolved |
+| `MCP/higgsfield/src/higgsfieldClient.ts` | creds, 60s poll, idempotent generate, collision-proof cache key | ✓ VERIFIED | Present, substantive, exports all required symbols including the newly-exported `REQUEST_ID_RE`; `hashKey()` fix confirmed by direct read |
+| `MCP/higgsfield/tests/higgsfieldClient.test.ts` | 12 pre-existing tests + 1 new CR-01 regression, all passing | ✓ VERIFIED | 13 tests, 13 pass, 0 fail, confirmed live this session |
+| `MCP/higgsfield/src/server.ts` | `get_generation_status` reads the shared `REQUEST_ID_RE` instead of a hand-copied literal | ✓ VERIFIED | `import { ... REQUEST_ID_RE } from "./higgsfieldClient.ts"` at line 7; used at line 49 in the zod schema; `grep -rF '[A-Za-z0-9_-]{1,64}'` across `MCP/higgsfield/src` returns exactly one hit (the export site in `higgsfieldClient.ts`) |
+| `mcp-registry.yaml` | `role_fr` names Popcorn Auto; `justification`/`maturity` byte-identical (honest pending) | ✓ VERIFIED | `role_fr: "Generation d'images (Popcorn Auto)..."`; `maturity: unknown`; justification unchanged from prior verification's pending wording |
+| `MCP.md` | Regenerated higgsfield row matching corrected `role_fr`, no stale "Flux" | ✓ VERIFIED | Row now reads "Popcorn Auto"; regeneration confirmed idempotent this session |
+| `MCP/higgsfield/README.md` | Statut section unchanged (Branch B); historical Flux reference preserved | ✓ VERIFIED | `grep -n -i flux README.md` -> line 16 only, the deliberate historical amendment note |
+| `.planning/STATE.md` | Blockers/Concerns entry re-checked with a fresh 2026-07-29 date | ✓ VERIFIED (uncommitted, by design) | Line 109 carries the new re-check bullet; SUMMARY.md explains this was deliberately left uncommitted to avoid bundling unrelated pre-existing STATE.md edits into this plan's git history — verified this reasoning against `git status`, which does show `M .planning/STATE.md` alongside unrelated modified files (`ROADMAP.md`, `README.md`, `MCP/etsy/README.md`) that predate this plan |
 
 ### Key Link Verification
 
 | From | To | Via | Status | Details |
 |------|-----|-----|--------|---------|
-| `run.ts` | `higgsfieldClient.ts` | constructs client from `higgsfieldCredsFromEnv()` | ✓ WIRED | confirmed |
-| `server.ts` | `higgsfieldClient.ts` | `client.generateImage()`/`client.getStatus()` | ✓ WIRED | automated tool reported a false negative (regex-escaping artifact); manually confirmed via `grep -n "client\.\(generateImage\|getStatus\)" MCP/higgsfield/src/server.ts` → both call sites present (lines 32, 53) |
-| `higgsfieldClient.ts` | `@higgsfield/client/v2` | `createHiggsfieldClient()` + `subscribe(...)` | ✓ WIRED | confirmed |
-| `.mcp.json` | `MCP/higgsfield/package.json` | `npm --prefix MCP/higgsfield start` | ✓ WIRED | confirmed |
-| `mcp-registry.yaml` | `MCP.md` | `Scripts/regen-mcp-md.mjs` marker splice | ✓ WIRED | confirmed, idempotent regen verified live |
-| `liveProbe.ts` | `higgsfieldClient.ts` | real `generateImage()` call, no injected fakes | ✓ WIRED | confirmed by code read |
-| `mcp-registry.yaml` | `liveProbe.ts` | justification's success sentence evidenced by probe output | N/A — no success sentence exists, correctly, because the probe has never succeeded | consistent with the honest-pending state |
+| `MCP/higgsfield/tests/higgsfieldClient.test.ts` | `MCP/higgsfield/src/higgsfieldClient.ts` | regression test calls public `generateImage()`, not the private hash | ✓ WIRED | Confirmed by direct read — test at line 232-233 calls `client.generateImage(...)` twice, same entry point `server.ts`'s tool handler uses |
+| `MCP/higgsfield/src/server.ts` | `MCP/higgsfield/src/higgsfieldClient.ts` | imports `REQUEST_ID_RE`, uses as zod regex | ✓ WIRED | Confirmed, line 7 import + line 49 usage |
+| `mcp-registry.yaml` | `MCP.md` | `Scripts/regen-mcp-md.mjs` marker splice | ✓ WIRED | Confirmed, idempotent regen re-verified live this session |
+| `MCP/higgsfield/src/liveProbe.ts` | `mcp-registry.yaml` | dated success sentence + `maturity: beta` written only on real probe success | N/A — Branch B, correctly no write occurred | Consistent with the honest-pending state; biconditional holds |
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Unit + smoke suite passes | `npm --prefix MCP/higgsfield test` | 12/12 pass | ✓ PASS |
-| Typecheck passes | `npm --prefix MCP/higgsfield run typecheck` | exit 0 | ✓ PASS |
-| `.mcp.json` higgsfield entry shape | `node -e "..."` on `require('./.mcp.json')` | `{command: npm, args: [--prefix, MCP/higgsfield, start]}`, no type/url | ✓ PASS |
-| Registry regen idempotent | `node Scripts/regen-mcp-md.mjs` | "MCP.md already up to date (15 servers)" | ✓ PASS |
-| No stale hosted-remote host string | `grep -rIl 'mcp\.higgsfield\.ai' MCP/higgsfield .mcp.json` | 0 files | ✓ PASS |
-| Live credentialed generation (`probe:live`) | Not re-run this verification | Skipped deliberately | ? SKIP — running this would spend real Higgsfield Cloud credits on an account already confirmed to have insufficient balance, with a known, already-documented, reproducible outcome (`403 not_enough_credits`). Re-running would not produce new evidence and would violate the spot-check "no side effects / no state mutation" constraint against a paid external API. Relying instead on `02-03-SUMMARY.md` and `STATE.md`'s recorded, dated command output. |
+| Full unit + smoke + regression suite passes | `npm --prefix MCP/higgsfield test` | `# tests 13 / # pass 13 / # fail 0` | ✓ PASS |
+| Typecheck passes | `npm --prefix MCP/higgsfield run typecheck` | exit 0, no output | ✓ PASS |
+| `hashKey()` fix present in executable code | `grep -qF 'JSON.stringify([prompt, aspectRatio])' higgsfieldClient.ts` | match found, line 158 | ✓ PASS |
+| Old joined-template derivation gone from executable code | `grep -v '^[[:space:]]*[/*]' higgsfieldClient.ts \| grep -qF '\${aspectRatio}'` | no match (comment-only occurrence excluded) | ✓ PASS |
+| Registry regen idempotent | `node Scripts/regen-mcp-md.mjs && git diff --exit-code MCP.md` | "MCP.md already up to date (15 servers)", clean diff | ✓ PASS |
+| No stale "Flux" in governance files | `grep -i flux mcp-registry.yaml MCP.md` | 0 hits | ✓ PASS |
+| Historical "Flux" preserved in code/README | `grep -n -i flux higgsfieldClient.ts README.md` | 1 hit each, both the deliberate historical comment/note | ✓ PASS |
+| Request-id charset defined exactly once | `grep -rF '[A-Za-z0-9_-]{1,64}' MCP/higgsfield/src` | 1 hit (the export site) | ✓ PASS |
+| Live credentialed generation (`probe:live`) | Not re-run this verification pass | 02-04-SUMMARY.md/STATE.md record the same-day re-attempt already exited 1 with `NotEnoughCreditsError` | ? SKIP — re-running would spend real paid-API credits with a known, dated, reproducible, already-recorded outcome and no new evidence; would violate the "no side effects on external state" spot-check constraint |
 
 ### Probe Execution
 
-No `scripts/*/tests/probe-*.sh`-convention probes exist in this repo. The phase's only "probe" is the npm script `probe:live`, which is a live, credentialed, credit-spending call against a real paid external API with a documented, current, reproducible failure (`403 not_enough_credits`) — not re-executed here per the constraints above (see Behavioral Spot-Checks).
+No `scripts/*/tests/probe-*.sh`-convention probes exist in this repo. The phase's only "probe" is `npm --prefix MCP/higgsfield run probe:live`, a live, credentialed, credit-spending call against a real paid external API. Plan 02-04 Task 3 ran it exactly once this cycle (2026-07-29) and recorded exit 1 / `NotEnoughCreditsError` — not re-executed again here per the reasoning above.
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| HIGGS-01 | 02-01, 02-02 | Headless/service-account auth resolved; in-house wrapper replaces OAuth-only hosted remote | ✓ SATISFIED | `.mcp.json` rewired, smoke test proves headless handshake, docs rewritten, codebase maps corrected |
-| HIGGS-02 | 02-02, 02-03 (incomplete) | `mcp-registry.yaml` updated to `build_in_house` with justification | ⚠️ PARTIALLY SATISFIED | The literal requirement text (registry flip + justification) is met and honest. However, this phase's own planning docs (`02-CONTEXT.md` D-07, `02-RESEARCH.md`) treat HIGGS-02 as fully closed only once a dated live-call success is recorded and `maturity` raised to `beta` — that half is blocked on external credits and has not occurred. **`REQUIREMENTS.md` currently shows HIGGS-02 checked `[x]`, which is inconsistent with the phase's own D-07 completion bar and with `02-03-SUMMARY.md`'s explicit statement that "HIGGS-02 and HIGGS-03 remain not satisfied."** |
-| HIGGS-03 | 02-01, 02-03 (blocked) | `MCP/higgsfield` generates a single design image from a niche+product brief, explicit timeout, idempotent retry, no unbounded hang, no duplicate artifact | ✗ NOT SATISFIED | Timeout + idempotent-retry mechanics are implemented and unit-tested (code-complete), but (a) no live image generation has ever succeeded (blocked on account credits), and (b) the idempotency cache key has an open, already-flagged critical collision bug (CR-01). `REQUIREMENTS.md` shows this checked `[x]`, which contradicts `02-03-SUMMARY.md`'s own status (`status: blocked`) and explicit statement that HIGGS-03 "remain[s] not satisfied." |
+| HIGGS-01 | 02-01, 02-02 | Headless/service-account auth resolved; in-house wrapper replaces OAuth-only hosted remote | ✓ SATISFIED | Unchanged from prior verification; `REQUIREMENTS.md` correctly shows `[x]` |
+| HIGGS-02 | 02-02, 02-03, 02-04 | `mcp-registry.yaml` updated to `build_in_house` with justification | ⚠️ PARTIALLY SATISFIED (unchanged) | Literal registry flip + honest justification met. `02-CONTEXT.md`'s own D-07 decision explicitly states this requirement's justification "is **not considered fully evidenced** until a successful `generate_image` test call has been made" — so the phase's own decision record, not just this verifier's judgment, treats HIGGS-02 as still open. `REQUIREMENTS.md` correctly leaves it `[ ]`, consistent with `02-04-SUMMARY.md`'s Branch B outcome |
+| HIGGS-03 | 02-01, 02-03, 02-04 | Single design image, explicit timeout, idempotent retry, no unbounded hang, no duplicate artifact | ⚠️ IMPROVED, still NOT SATISFIED | Idempotent-retry correctness is now genuinely proven collision-free (truth #8, closed this cycle) — a real improvement over the prior "code-complete but bug-open" state. However, the requirement's core clause ("generates a single design image from a niche+product brief") still requires an actual successful generation, which has never occurred (blocked on credits). `REQUIREMENTS.md` correctly leaves it `[ ]` |
 
-**Orphaned requirements:** None — HIGGS-01/02/03 are the only IDs mapped to Phase 2 in `REQUIREMENTS.md`, and all three are accounted for above.
+**Orphaned requirements:** None — HIGGS-01/02/03 remain the only IDs mapped to Phase 2 in `REQUIREMENTS.md`, and all three are accounted for above. `REQUIREMENTS.md`'s checkbox state (`[x]`/`[ ]`/`[ ]`) is accurate and consistent with the phase's own artifacts (02-04-SUMMARY.md, 02-CONTEXT.md's D-07) — this resolves the requirements-tracking inconsistency the prior verification flagged as a Warning.
 
 ### Anti-Patterns Found
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| `MCP/higgsfield/src/higgsfieldClient.ts` | `hashKey()` (~line 150) | Unescaped `::` delimiter concatenation in idempotency cache key (CR-01, 02-REVIEW.md, already on record) | 🛑 Blocker (unresolved) | Two genuinely different `(prompt, aspect_ratio)` pairs can collide and silently return the wrong cached image — undermines the exact correctness guarantee HIGGS-03/D-05 exists to provide |
-| `mcp-registry.yaml` | `role_fr` field (~line 101), mirrored in `MCP.md` | Stale "Flux" reference post-swap (WR-01, 02-REVIEW.md, already on record) | ⚠️ Warning (unresolved) | Governance-record drift: the registry's own generated table still names a model that no longer exists on the account, contradicting the code/README/interface.md, which were all corrected |
-| `MCP/higgsfield/src/server.ts` + `higgsfieldClient.ts` | request-id regex (WR-02, 02-REVIEW.md, already on record) | `/^[A-Za-z0-9_-]{1,64}$/` hand-duplicated in two files, not exported/shared | ℹ️ Info (unresolved) | Low current risk (values still match), but no mechanism prevents future drift |
-| `.planning/REQUIREMENTS.md` | HIGGS-02/HIGGS-03 checkboxes | Both marked `[x]` (done) | ⚠️ Warning | Contradicts this phase's own `02-03-SUMMARY.md` (`status: blocked`, "HIGGS-02 and HIGGS-03 remain not satisfied") — the requirements-tracking artifact is out of sync with the phase's actual, honestly-recorded state |
+| `MCP/higgsfield/src/higgsfieldClient.ts` | `hashKey()` (~line 157) | *(resolved)* Previously CR-01 — unescaped `::` delimiter concatenation | — | **Closed this cycle.** No longer present in executable code; confirmed by direct read and independent 02-REVIEW.md re-review |
+| `mcp-registry.yaml` / `MCP.md` | `role_fr` field | *(resolved)* Previously WR-01 — stale "Flux" reference | — | **Closed this cycle.** Confirmed 0 hits via grep |
+| `MCP/higgsfield/src/server.ts` + `higgsfieldClient.ts` | request-id regex | *(resolved)* Previously WR-02 — hand-duplicated charset literal | — | **Closed this cycle.** Now defined exactly once, exported and imported |
+| `MCP/higgsfield/src/higgsfieldClient.ts` | `kickoff()` default impl, lines 102-108 | New finding (02-REVIEW.md, this cycle's re-review, not part of prior verification's scope): the documented 60s poll cap (`TIMEOUT_MS`) only bounds `pollUntilDoneOrTimeout()`, whose clock starts *after* `kickoff()` already resolved. The default `kickoff` calls `client.subscribe(...)` with no timeout of its own — unlike the status-check axios instance, which sets `timeout: POLL_INTERVAL_MS * 2`. If the kickoff HTTP call itself hangs, `generateImage()` never resolves and the 60s ceiling never engages | ⚠️ Warning (pre-existing, not introduced or touched by 02-04's diff) | Contradicts `run.ts`'s own header-comment claim that "runaway paid-API spend is bounded by the 60s poll cap (D-04)" for the kickoff phase specifically. Not part of the two gaps this re-verification was scoped to close, and not required by any previously-established must-have truth (truth #2's "60s poll cap... covered by passing unit tests" refers to the polling phase, which is correctly bounded) — flagged here for future tracking, does not change this cycle's verdict |
+| `MCP/higgsfield/src/server.ts` | `generate_image`/`get_generation_status` handlers | New finding (same re-review): only `HiggsfieldTimeoutError`/`HiggsfieldGenerationError` are caught in `generate_image`'s handler; any other error (e.g. a raw `AxiosError` from `getStatus()`) is rethrown unmodified, and `get_generation_status`'s handler has no error handling at all — contradicts `interface.md`'s documented "exactly two failure outcomes" contract | ⚠️ Warning (pre-existing, not introduced or touched by 02-04's diff) | Same disposition as above — noted for future work, not a blocker for this re-verification's scope |
 
 No `TBD`/`FIXME`/`XXX` debt markers found in any file touched by this phase.
 
 ### Human Verification Required
 
-1. **Print-quality check of the first successful live generation (blocked, cannot run yet)**
+1. **Print-quality check of the first successful live generation (still blocked, cannot run yet)**
    - **Test:** Once Higgsfield Cloud credits are topped up and `npm --prefix MCP/higgsfield run probe:live` exits 0, open the returned image URL.
    - **Expected:** A usable square (1:1) print-on-demand design — correct framing, no watermark, resolution adequate for a Printify blueprint.
-   - **Why human:** Visual/print-quality judgment; this is `02-03-PLAN.md`'s own deferred `<human-check>`, never reached because the probe has never succeeded.
+   - **Why human:** Visual/print-quality judgment; this is `02-04-PLAN.md` Task 3's own deferred `<human-check>`, still unreachable because the probe still fails on credits.
 
 ### Gaps Summary
 
-The phase is **not complete**. Two plans (`02-01`, `02-02`) fully closed their scope and are well-evidenced: the in-house wrapper is built, unit-tested, wired into `.mcp.json`, and the registry entry honestly reads `build_in_house`/`evaluated` with a pending-not-fabricated justification. Plan `02-03` — the plan that actually proves the phase's central claim ("design generation runs unattended... with no interactive OAuth anywhere in the path") — remains genuinely blocked, and the SUMMARY.md and STATE.md are both honest about this (`status: blocked`, "no live generate_image call has ever succeeded").
+**Progress since the last verification:** plan 02-04 closed the one gap that was genuinely fixable in code. `HiggsfieldClient.hashKey()` no longer produces colliding cache keys for distinct `(prompt, aspect_ratio)` pairs — the fix is proven by a regression test that was observed failing against the pre-fix code (`1 !== 2`) and passing against the fix (two distinct kickoffs, two distinct results), and an independent code re-review reached the same conclusion by grepping the whole source tree for any other instance of the same bug class. The two folded-in review warnings (stale "Flux" naming in the registry/`MCP.md`, duplicated request-id regex) are also genuinely closed, confirmed by direct grep. `REQUIREMENTS.md`'s checkbox state is now internally consistent with the phase's own decision record (D-07) rather than contradicting it.
 
-Two concrete gaps block the phase goal:
+**One gap remains, and it is the same one, for the same reason:** no live credentialed `generate_image` call has ever succeeded. Plan 02-04 Task 3 re-tested this once, exactly as its own Branch A/B contract required — no retry loop, no rewritten probe, no fabricated success — and got the identical `403 not_enough_credits` result recorded in `02-03-SUMMARY.md`, on the same credentials, same day. This is an external Higgsfield Cloud account-credit blocker, not a code defect, and the codebase continues to handle it honestly: `maturity` stays `unknown`, no dated success sentence exists, and `REQUIREMENTS.md` correctly leaves HIGGS-02/HIGGS-03 unchecked.
 
-1. **No live generation has ever succeeded.** This is external (Higgsfield Cloud account has insufficient credits, confirmed on two separate credential sets and two different models, including the cheapest available). Not a code defect, but the phase's own Success Criterion 1 ("generate_image returns a design image... no human in the loop") has never been observed true. Requires Reda to top up credits before this can close.
-2. **An open, already-flagged critical correctness bug (CR-01)** in the idempotency cache key remains unfixed: `hashKey()`'s unescaped `::` delimiter can cause unrelated requests to collide and silently return the wrong image. This should be fixed regardless of the credits blocker, since it is a code-only fix with no external dependency.
+This is the expected, correct outcome given the stated constraint. The phase goal ("design generation runs unattended... no interactive OAuth anywhere in the path") is code-complete and unit-proven, but has never been observed true end-to-end against the live API, and cannot be until Reda tops up the Higgsfield Cloud account balance. That single remaining item is what keeps this verification at `gaps_found` rather than `passed`.
 
-Neither the D-01 Flux→Popcorn-Auto amendment nor the "no premature success claim" prohibitions were violated — both were handled correctly and honestly. The registry's `maturity: unknown` (not `beta`) and the absence of any dated success claim are both confirmed accurate. Plan 02-03's Task 2 was, correctly, never executed.
-
-A minor, non-blocking documentation drift (WR-01: `mcp-registry.yaml`'s `role_fr`/`MCP.md`'s table row still say "Flux") and a requirements-tracking inconsistency (`REQUIREMENTS.md` shows HIGGS-02/03 as `[x]` despite the phase's own SUMMARY calling them unsatisfied) are recorded above but do not independently change the overall verdict.
+Two new, non-blocking Warning-level findings surfaced during this cycle's independent code re-review (kickoff-phase timeout boundary; incomplete error normalization in the MCP tool handlers) — both are pre-existing, untouched by 02-04's diff, outside the scope of the two gaps this plan targeted, and not required by any previously-established must-have truth. Recorded above for future tracking; they do not change this verdict.
 
 ---
 
