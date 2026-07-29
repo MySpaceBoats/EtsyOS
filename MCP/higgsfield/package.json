@@ -6,6 +6,7 @@
   "description": "EtsyOS MCP server — Higgsfield image generation (in-house @higgsfield/client wrapper)",
   "scripts": {
     "start": "node --env-file-if-exists=.env --experimental-strip-types src/run.ts",
+    "probe:live": "node --env-file-if-exists=.env --experimental-strip-types src/liveProbe.ts",
     "typecheck": "tsc -p . --noEmit",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
   },
