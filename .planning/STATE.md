@@ -5,15 +5,16 @@ milestone_name: Market/SEO/Design MCPs
 current_phase: 02
 current_phase_name: higgsfield-design-generation-unblock
 status: executing
-stopped_at: "Phase 02 Plan 03: live probe run, blocked on Higgsfield account credits + Flux model unavailable (see blockers). Task 2 (registry maturity bump) not run — no successful live call occurred."
-last_updated: "2026-07-29T12:13:09.751Z"
+stopped_at: "Phase 02 Plan 03 (continuation): Flux confirmed unavailable via live GET /models (owner-approved swap to higgsfield-ai/popcorn/auto applied). Live probe.live re-run with new credentials still returns 403 not_enough_credits on Popcorn Auto. Task 2 (registry maturity bump) still not run -- no successful live call has occurred."
+last_updated: "2026-07-29T12:49:47.443Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 02 execution started
 progress:
-  total_phases: 1
+  total_phases: 7
   completed_phases: 0
   total_plans: 3
   completed_plans: 2
+  percent: 0
 ---
 
 # Project State
@@ -89,6 +90,7 @@ Full log in PROJECT.md Key Decisions table.
 - [Phase ?]: MCP.md's hand-written Statut prose updated by hand to count higgsfield among built servers (11 skeletons remain, down from 12) — the regen script never touches prose outside the markers
 - [Phase ?]: Plan 02-03 live probe: Higgsfield's real API (GET /models) lists 13 models total (DoP video, Popcorn Auto, 4 Soul variants, Soul ID) — no Flux-branded model exists on this account/API at all. D-01's 'Flux' default is unimplementable as locked; RESEARCH.md assumption A1 is settled false in a stronger way than anticipated (not just a wrong endpoint string). Needs a human product decision on the real default model (candidates: higgsfield-ai/popcorn/auto or higgsfield-ai/soul/standard, but Soul was the model D-01 explicitly ruled out).
 - [Phase ?]: Plan 02-03 live probe: every real text2image model tried (higgsfield-ai/popcorn/auto, higgsfield-ai/soul/standard, higgsfield-ai/soul/v2/standard) returned 403 {detail: not_enough_credits} from the live API — confirming RESEARCH.md assumption A5 (credit sufficiency) as a real, current blocker, not a hypothetical. mcp-registry.yaml's higgsfield maturity stays unknown and justification stays pending per D-07 — no live call has succeeded.
+- [Phase ?]: Plan 02-03 continuation 2026-07-29: Reda supplied a new HF_API_KEY/HF_API_SECRET and explicitly approved replacing D-01's unimplementable Flux default with `higgsfield-ai/popcorn/auto` (`FLUX_ENDPOINT` renamed to `DEFAULT_MODEL_ENDPOINT` in `higgsfieldClient.ts`). Re-ran `probe:live` with the new credentials and the new model: still `403 not_enough_credits`, even at Popcorn Auto's ~1.47-credit cost. The account genuinely has no usable credit balance for any text2image call. No live success occurred; mcp-registry.yaml maturity stays `unknown` and justification stays pending per D-07 — Task 2 of 02-03-PLAN.md still not run.
 
 ### Pending Todos
 
@@ -104,7 +106,7 @@ Full log in PROJECT.md Key Decisions table.
 - Pre-existing, still out of scope for v1.1 (tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence.
 - `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way and rewrites the `higgsfield` entry (direct install, no Adapter Layer this milestone).
 - `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — not directly relevant to v1.1's direct-install approach, but still unresolved.
-- Phase 2 Plan 03 BLOCKED: Higgsfield Cloud account has insufficient credits for any text2image generation (confirmed via live 403 not_enough_credits on 3 different models) AND has no Flux model at all (D-01's locked default is unimplementable). Needs Reda to (1) top up Higgsfield Cloud credits/plan at cloud.higgsfield.ai, and (2) decide the real default model to replace Flux (higgsfield-ai/popcorn/auto is the closest fast/general-purpose match; Soul was explicitly rejected by D-01). Until both are resolved, HIGGS-02's registry justification cannot honestly claim a completed live call.
+- Phase 2 Plan 03 STILL BLOCKED (checked again 2026-07-29 with fresh credentials): the Flux-unavailable half of the original blocker is resolved — Reda approved `higgsfield-ai/popcorn/auto` as the new default, and the code/docs now reflect it. The credits half is NOT resolved: a live probe with the new credentials against Popcorn Auto (the cheapest text2image model on the account, ~1.47 credits) still returned `403 not_enough_credits`. Needs Reda to top up Higgsfield Cloud credits/plan at cloud.higgsfield.ai before any live `generate_image` call can succeed. Until then, HIGGS-02's registry justification cannot honestly claim a completed live call and `maturity` stays `unknown`.
 
 ## Deferred Items
 
@@ -116,8 +118,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-29T12:13:09.688Z
-Stopped at: Phase 02 Plan 03: live probe run, blocked on Higgsfield account credits + Flux model unavailable (see blockers). Task 2 (registry maturity bump) not run — no successful live call occurred.
+Last session: 2026-07-29T12:49:47.430Z
+Stopped at: Phase 02 Plan 03 (continuation): Flux confirmed unavailable via live GET /models (owner-approved swap to higgsfield-ai/popcorn/auto applied). Live probe.live re-run with new credentials still returns 403 not_enough_credits on Popcorn Auto. Task 2 (registry maturity bump) still not run -- no successful live call has occurred.
 Resume file: 02-03-PLAN.md
 
 ## Operator Next Steps
