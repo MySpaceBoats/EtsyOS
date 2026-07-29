@@ -19,14 +19,14 @@ files_reviewed_list:
   - mcp-registry.yaml
   - MCP.md
 findings:
-  critical: 1
+  critical: 0
   warning: 2
-  info: 2
-  total: 5
+  info: 1
+  total: 3
 status: issues_found
 ---
 
-# Phase 02: Code Review Report
+# Phase 02: Code Review Report (Re-review after gap closure)
 
 **Reviewed:** 2026-07-29T00:00:00Z
 **Depth:** standard
@@ -35,151 +35,84 @@ status: issues_found
 
 ## Summary
 
-Reviewed the in-house Higgsfield MCP stdio wrapper (`HiggsfieldClient`, `buildServer`, `run.ts`) plus
-its supporting config/docs/registry files, across the 3 plans that built it and mid-session swapped
-the default model from the unavailable "Flux" to `higgsfield-ai/popcorn/auto`.
+Re-review of the 02-04 gap-closure commits (`e65ffbc`, `3f0190b`) against the prior 02-REVIEW.md
+(1 critical + 2 warning + 2 info). Ran `npm test` (13/13 pass) and `npm run typecheck` (clean) to
+confirm the fixes hold, then re-checked each prior finding individually rather than assuming the
+gap-closure summary was accurate:
 
-Credential handling is sound: `higgsfieldCredsFromEnv()` only reads `HF_API_KEY`/`HF_API_SECRET`,
-neither is ever passed to `console.*`, and I traced the MCP SDK's tool-call error path
-(`node_modules/@modelcontextprotocol/sdk/dist/cjs/server/mcp.js`, `executeToolHandler`'s catch) —
-every thrown error, including raw `AxiosError`s from the Higgsfield HTTP client, is reduced to
-`error.message` before it ever reaches the client transport, so the `Authorization: Key <key>:<secret>`
-header embedded in `axios.create({ headers: ... })` cannot leak through an uncaught exception. That
-part of the T-02-01/T-02-05 threat model holds up under this static trace.
+- **CR-01 (cache-key collision) — CLOSED.** `hashKey()` now hashes
+  `JSON.stringify([prompt, aspectRatio])` (`higgsfieldClient.ts:158`) instead of the old
+  `` `${prompt}::${aspectRatio}` `` unescaped join. Grepped the whole `src/` tree for any other
+  unescaped join/delimiter pattern that could reproduce the same class of bug — none found;
+  `hashKey()` is the only cache-key derivation site in the codebase. The gap-closure commit added
+  a regression test (`retro::poster`/`1:1` vs `retro`/`poster::1:1`) that correctly proves two
+  kickoffs and two distinct URLs — verified this test actually exercises the fixed code path (it
+  does; the diff is confined to `hashKey()` plus the new test, nothing else touched).
+- **WR-01 (stale "Flux" in registry/docs) — CLOSED.** `mcp-registry.yaml:101` and `MCP.md:14` now
+  say "Popcorn Auto" only; confirmed by grepping both files for `-i flux` (no hits). Remaining
+  "Flux" mentions (`higgsfieldClient.ts:7-8`, `README.md:16`) are the deliberately-preserved
+  historical D-01-amendment record explaining why the default changed — correctly left alone, not
+  a re-flag.
+- **WR-02 (duplicated request-id regex) — CLOSED.** `REQUEST_ID_RE` is exported once from
+  `higgsfieldClient.ts:80` and imported into `server.ts:7,49`, which no longer hand-duplicates the
+  literal pattern.
+- **IN-01 (aspect_ratio has no format validation)** and **IN-02 (duplicated "1:1" default, one
+  copy dead)** — both deliberately deferred per the 02-04 commit message, not addressed by this
+  round, and not re-flagged here as new findings since neither has gotten more severe.
 
-The 60s poll timeout, `request_id` charset validation (blocks path-traversal-shaped ids like
-`../path-traversal`), and the queued/in_progress resume-instead-of-double-kickoff path are all
-implemented as described and covered by tests.
-
-However, the idempotency cache key in `HiggsfieldClient.hashKey()` has a delimiter-collision bug
-(CR-01) that can cause two genuinely different `(prompt, aspect_ratio)` requests to be treated as
-the same job and silently return the wrong generated image — this is a correctness bug serious
-enough to block. The Flux→Popcorn Auto rename also left the machine-readable registry (and its
-generated `MCP.md` table row) out of sync with the code and README (WR-01), and the request-id
-charset regex is hand-duplicated in two files instead of shared from one source (WR-02).
-
-## Critical Issues
-
-### CR-01: `hashKey()` uses an unescaped delimiter, allowing distinct (prompt, aspect_ratio) pairs to collide and return the wrong image
-
-**File:** `MCP/higgsfield/src/higgsfieldClient.ts:152-154`
-**Issue:**
-
-```ts
-private hashKey(prompt: string, aspectRatio: string): string {
-  return createHash("sha256").update(`${prompt}::${aspectRatio}`).digest("hex");
-}
-```
-
-`prompt` is free-form text ("no prompt engineering happens here" — `interface.md`), and `"::"` is a
-plausible substring inside a real prompt (weighting syntax like `"cinematic::1.2, retro::0.8"` is
-common Stable-Diffusion-style prompt syntax, and nothing in `server.ts`'s zod schema or here forbids
-it). Because the delimiter is not escaped or length-prefixed, two different calls can produce the
-identical hash and therefore the identical cache key in both `this.jobs` and `this.inFlight`:
-
-```
-hashKey("a::b", "c")   = sha256("a::b::c")
-hashKey("a", "b::c")   = sha256("a::b::c")   // same digest, different logical request
-```
-
-Concretely: `generateImage("a::b", "c")` followed by `generateImage("a", "b::c")` will make the
-second call resolve to the *first* call's cached `request_id`/`url` — a generation request for a
-different prompt+aspect_ratio silently returns someone else's image, with no error surfaced. This
-also defeats the "check-before-kickoff idempotency guard (D-05)" described in `run.ts`'s header
-comment, which assumes the cache key uniquely identifies the (prompt, aspect_ratio) pair.
-
-**Fix:** Hash the two fields independently (or length-prefix them) so no combination of prompt text
-can produce a colliding key, e.g.:
-
-```ts
-private hashKey(prompt: string, aspectRatio: string): string {
-  const h = createHash("sha256");
-  h.update(Buffer.from(String(prompt.length)));
-  h.update(prompt);
-  h.update(Buffer.from(String(aspectRatio.length)));
-  h.update(aspectRatio);
-  return h.digest("hex");
-}
-```
-
-or simply hash a `JSON.stringify([prompt, aspectRatio])` (JSON string escaping makes the two fields
-unambiguous even if `prompt` contains arbitrary characters).
+Two new Warnings surfaced during this standard-depth pass, both about error/timeout handling at
+the network boundary — pre-existing code, not touched by the 02-04 diff, but not previously
+recorded either. No new critical issues.
 
 ## Warnings
 
-### WR-01: Rename to Popcorn Auto did not propagate to `mcp-registry.yaml` / generated `MCP.md`
+### WR-01: 60s poll cap does not bound the initial kickoff() call — contradicts the T-02-04 mitigation claim
 
-**File:** `mcp-registry.yaml:101`, `MCP.md:14`
-**Issue:** `higgsfieldClient.ts`, `README.md`, and `interface.md` were all updated to describe the
-Popcorn Auto default and document why Flux was dropped. The registry entry's `role_fr` field and the
-`MCP.md` table row generated from it were not:
+**File:** `MCP/higgsfield/src/higgsfieldClient.ts:102-112`, `MCP/higgsfield/src/run.ts:8-9`
+**Issue:** `run.ts`'s header comment states "Runaway paid-API spend is instead bounded by the 60s
+poll cap (D-04)." In `generateImage()`, `TIMEOUT_MS` (60s) is enforced only inside
+`pollUntilDoneOrTimeout()` (`higgsfieldClient.ts:126-136`), whose clock starts *after* `kickoff()`
+has already resolved with a `request_id` (`higgsfieldClient.ts:183-185`). The default `kickoff`
+implementation (`higgsfieldClient.ts:102-108`) calls `client.subscribe(...)` from
+`@higgsfield/client` with no timeout configured on that call — unlike the status-check `axios`
+instance, which does set `timeout: POLL_INTERVAL_MS * 2` (`higgsfieldClient.ts:99`). If the
+kickoff HTTP call itself hangs (slow/partitioned network to the Higgsfield API), `generateImage()`
+never resolves or rejects and the documented 60s ceiling never engages — a real gap between the
+stated threat mitigation (T-02-04, referenced in `run.ts`'s own comment) and the code's actual
+behavior.
+**Fix:** Wrap the `kickoff()` call in its own deadline (`Promise.race` against a timer, or
+configure a request timeout on the `@higgsfield/client` call if the SDK exposes one) so the total
+request lifecycle — not just the polling phase — is bounded, matching what the code comment
+claims.
 
-```yaml
-# mcp-registry.yaml:101
-role_fr: "Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client."
-```
+### WR-02: Non-terminal network errors bypass the two documented error types
 
-```
-# MCP.md:14
-| `higgsfield` | Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client. | ... |
-```
-
-This is the file `MCP.md`'s own header calls "source of truth" ("editer le registre puis relancer le
-script"), and the same registry entry's `justification` block a few lines below still says
-"role_fr: Generation d'images (Flux)" while everything else in that same justification paragraph is
-current (mentions `HF_API_KEY`/`HF_API_SECRET`, no Flux mention there). A reader trusting the
-registry table over the prose gets a stale model name.
-
-**Fix:** Update `mcp-registry.yaml:101`'s `role_fr` to reference Popcorn Auto (or drop the
-model-name detail entirely and just say "Image generation — in-house `@higgsfield/client`
-wrapper."), then regenerate `MCP.md` via `Scripts/regen-mcp-md.mjs` per the file's own instructions.
-
-### WR-02: Request-id charset regex duplicated verbatim in two files instead of shared
-
-**File:** `MCP/higgsfield/src/server.ts:48`, `MCP/higgsfield/src/higgsfieldClient.ts:80`
-**Issue:** The same literal `/^[A-Za-z0-9_-]{1,64}$/` is hand-copied in both the zod input schema for
-`get_generation_status` and the `REQUEST_ID_RE` constant used by `assertRequestId()`. `REQUEST_ID_RE`
-is not exported, so nothing enforces these two stay identical. A future edit to one (e.g. widening
-the charset, or the length cap) without updating the other creates a silent split-brain: the tool
-boundary would accept an id the client-side guard then rejects (or vice versa), producing confusing
-errors instead of a single point of truth for this validation rule.
-
-**Fix:** Export `REQUEST_ID_RE` from `higgsfieldClient.ts` and import it in `server.ts`'s schema:
-
-```ts
-// higgsfieldClient.ts
-export const REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-
-// server.ts
-import { REQUEST_ID_RE } from "./higgsfieldClient.ts";
-...
-request_id: z.string().regex(REQUEST_ID_RE),
-```
+**File:** `MCP/higgsfield/src/server.ts:32-41,53-56`, `MCP/higgsfield/src/higgsfieldClient.ts:120-124`
+**Issue:** `generate_image`'s handler only special-cases `HiggsfieldTimeoutError` and
+`HiggsfieldGenerationError` (`server.ts:36`); any other thrown error — e.g. an `AxiosError` from a
+transport failure or non-2xx response inside `getStatus()`, which has no try/catch of its own — is
+rethrown unmodified (`server.ts:39`). `get_generation_status`'s handler (`server.ts:53-56`) has no
+error handling at all. `interface.md` documents exactly two failure outcomes ("Un timeout ou un
+statut terminal non-complete revient comme un resultat d'erreur MCP, jamais comme une URL") — a raw
+axios exception surfaces a different shape (an uncaught exception object / stack trace) than what
+callers are told to expect from this tool.
+**Fix:** Catch generic errors from `client.getStatus()` / `client.generateImage()` in both tool
+handlers and normalize them into the same `{ content: [...], isError: true }` shape (or a new
+typed `HiggsfieldNetworkError`), so the documented interface contract holds for every failure
+mode, not just the two currently modeled.
 
 ## Info
 
-### IN-01: `aspect_ratio` has no format validation at the tool boundary
+### IN-01: Smoke test's 5000ms handshake timeout is tight for a cold `--experimental-strip-types` process start
 
-**File:** `MCP/higgsfield/src/server.ts:23-26`
-**Issue:** `aspect_ratio: z.string().default("1:1")` accepts any non-empty-or-empty string (zod
-`z.string()` alone permits `""`) and passes it straight through to `client.generateImage()` and then
-to the Higgsfield kickoff call. There's no `regex(/^\d+:\d+$/)` or enum constraint, so malformed
-values only fail (if at all) on the remote API side rather than at the MCP input boundary.
-**Fix:** Constrain the schema, e.g. `z.string().regex(/^\d+:\d+$/).default("1:1")`.
-
-### IN-02: "1:1" default duplicated between `server.ts` and `higgsfieldClient.ts`, one copy effectively dead
-
-**File:** `MCP/higgsfield/src/higgsfieldClient.ts:158`, `MCP/higgsfield/src/server.ts:25`
-**Issue:** `DEFAULT_ASPECT_RATIO = "1:1"` backs `generateImage`'s own default parameter
-(`aspectRatio: string = DEFAULT_ASPECT_RATIO`), but the only production caller (`server.ts`'s
-`generate_image` handler) always supplies a value because the zod schema's own independent
-`.default("1:1")` guarantees `aspect_ratio` is never `undefined` by the time it's passed in. The
-client-side default is therefore only exercised by tests calling `generateImage(prompt)` directly,
-not by the real MCP path — two sources of truth for the same literal, one of them unreachable in
-production.
-**Fix:** Either import `DEFAULT_ASPECT_RATIO` into `server.ts`'s zod schema default, or drop the
-default parameter value from `generateImage` and require callers to always pass `aspect_ratio`
-explicitly, with the schema as the single default source.
+**File:** `MCP/higgsfield/tests/smoke.test.ts:22`
+**Issue:** The test spawns a real `node --experimental-strip-types src/run.ts` child process and
+waits up to 5000ms for the MCP `initialize` response. Node's experimental TS-strip startup plus
+module resolution (`@modelcontextprotocol/sdk`, `@higgsfield/client`) adds real cold-start latency;
+under load (CI runners, parallel test workers) this margin is thin and could produce an
+intermittent false failure ("timed out waiting for response") unrelated to any real regression.
+**Fix:** Bump the timeout to a more generous value (e.g. 10-15s) or make it configurable via an env
+var for slower CI environments.
 
 ---
 
