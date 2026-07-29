@@ -208,6 +208,35 @@ test("generateImage: a completed response with no images[0].url rejects, never r
   );
 });
 
+test("generateImage: two distinct (prompt, aspect_ratio) pairs that share a separator-ambiguous concatenation issue two kickoffs and never share a cached image", async () => {
+  const { now, sleep } = makeFakeTime();
+  const kickoffs: { prompt: string; aspect_ratio: string }[] = [];
+  const kickoff: KickoffFn = async (input) => {
+    kickoffs.push(input);
+    return { request_id: `req-collision-${kickoffs.length}` };
+  };
+  const http: StatusHttp = {
+    get: async <T>(path: string) => {
+      const id = path.split("/")[2];
+      return {
+        data: {
+          status: "completed",
+          request_id: id,
+          images: [{ url: `https://platform.higgsfield.ai/results/${id}.png` }],
+        } as unknown as T,
+      };
+    },
+  };
+  const client = makeClient({ http, kickoff, now, sleep });
+
+  const first = await client.generateImage("retro::poster", "1:1");
+  const second = await client.generateImage("retro", "poster::1:1");
+
+  assert.equal(kickoffs.length, 2);
+  assert.notEqual(first.request_id, second.request_id);
+  assert.notEqual(first.url, second.url);
+});
+
 test("getStatus: rejects before any HTTP call when the request id contains an invalid character", async () => {
   let httpCalls = 0;
   const http: StatusHttp = {

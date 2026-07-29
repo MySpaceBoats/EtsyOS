@@ -149,8 +149,13 @@ export class HiggsfieldClient {
     return { request_id: data.request_id, url };
   }
 
+  /**
+   * Serializes the pair (rather than joining with a delimiter) so no prompt text can be
+   * re-split to collide with another pair's derivation — the correctness guarantee
+   * HIGGS-03/D-05 depend on (02-REVIEW.md CR-01).
+   */
   private hashKey(prompt: string, aspectRatio: string): string {
-    return createHash("sha256").update(`${prompt}::${aspectRatio}`).digest("hex");
+    return createHash("sha256").update(JSON.stringify([prompt, aspectRatio])).digest("hex");
   }
 
   async generateImage(
