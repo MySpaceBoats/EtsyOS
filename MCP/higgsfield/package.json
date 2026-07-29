@@ -1,0 +1,22 @@
+{
+  "name": "@etsyos/mcp-higgsfield",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "EtsyOS MCP server — Higgsfield image generation (in-house @higgsfield/client wrapper)",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --experimental-strip-types src/run.ts",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@higgsfield/client": "^0.2.1",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.6.5",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "@types/node": "^22.10.5"
+  }
+}
