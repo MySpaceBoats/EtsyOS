@@ -11,7 +11,7 @@ serveur MCP dedie.
 |---|---|---|
 | `etsy` | Integration API Etsy — 50+ outils (vendored, voir THIRD_PARTY_NOTICES.md). | Adopte — auth OK, CRUD complet (vendored) |
 | `printify` | Integration API Printify (npm `@tsavo/printify-mcp`, voir THIRD_PARTY_NOTICES.md). | Adopte — auth OK, CRUD complet (npm @tsavo/printify-mcp) |
-| `higgsfield` | Generation d'images et de mockups — hosted remote MCP (`mcp.higgsfield.ai/mcp`). | Non audite — differe |
+| `higgsfield` | Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client. | Build in-house — wrapper @higgsfield/client (v2, HF_API_KEY/HF_API_SECRET) |
 | `storage` | Interface de stockage S3-compatible (Cloudflare R2). | Adopte — client R2 construit (post-P0) |
 | `quality` | Controle qualite pre-publication (copyright, politique Etsy, doublons). | Non audite — differe |
 | `competitor` | Analyse des concurrents — boutiques, listings, prix, positionnement. | Non audite — differe |
@@ -39,7 +39,7 @@ section "⚠️ Not read-only" de chaque README avant de les invoquer depuis un 
 
 ## Statut
 
-`etsy`, `printify` et `storage` sont construits. Les 12 autres domaines restent des squelettes ; quatre
-d'entre eux (`market`, `seo`, `assets`, `analytics`) portent desormais une decision auditee dans
-`mcp-registry.yaml` (Phase 1). Voir ROADMAP.md pour l'ordre d'implementation. `mcp-registry.yaml` fait
-foi pour le statut de chaque serveur.
+`etsy`, `printify`, `storage` et `higgsfield` sont construits. Les 11 autres domaines restent des
+squelettes ; quatre d'entre eux (`market`, `seo`, `assets`, `analytics`) portent desormais une
+decision auditee dans `mcp-registry.yaml` (Phase 1). Voir ROADMAP.md pour l'ordre d'implementation.
+`mcp-registry.yaml` fait foi pour le statut de chaque serveur.

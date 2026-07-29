@@ -98,26 +98,37 @@ servers:
 
   - name: higgsfield
     category: product_platforms
-    role_fr: "Generation d'images et de mockups — hosted remote MCP (`mcp.higgsfield.ai/mcp`)."
-    status: deferred
-    status_label: "Non audite — differe"
+    role_fr: "Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client."
+    status: evaluated
+    status_label: "Build in-house — wrapper @higgsfield/client (v2, HF_API_KEY/HF_API_SECRET)"
     maturity: unknown
     compatibility:
-      claude_code: false
+      claude_code: true
       workflow_engine: false
       cloudflare: false
-    decision: not_yet_audited
+    decision: build_in_house
     security_gate:
       verdict: not_applicable
       failed_rules: []
       evaluated: false
     justification: >
-      Not yet audited — deferred per the VISION.md governance gate (CONTEXT.md D-02); a full
-      audit is scheduled for whenever this domain is next up for build, never a rejection.
-      Identified as a hosted remote MCP at mcp.higgsfield.ai/mcp; headless/service-account
-      authentication is unresolved — a pre-existing blocker outside this milestone's scope
-      (see .planning/codebase/INTEGRATIONS.md and PROJECT.md Out of Scope).
-    rejected_alternatives: []
+      The hosted remote (mcp.higgsfield.ai/mcp) has no headless/service-account auth path —
+      browser login only, confirmed unworkable for GitHub Actions runners (see
+      .planning/codebase/CONCERNS.md's "Higgsfield Headless Auth Unresolved" entry).
+      @higgsfield/client is Higgsfield's own first-party SDK on npm, repository
+      github.com/higgsfield-ai/higgsfield-js, roughly 120K downloads per month, documenting
+      exactly the HF_API_KEY/HF_API_SECRET headless auth this milestone needs. No OSS
+      alternative search was warranted because this is a first-party SDK for an
+      already-selected vendor, not a build-versus-buy candidate search. D-07 status recorded
+      verbatim as pending: the SDK integration is built and unit-tested with mocked HTTP, and
+      the live generate_image call is pending credentials per D-06, not yet performed.
+    rejected_alternatives:
+      - name: "hosted remote MCP (mcp.higgsfield.ai/mcp)"
+        reason: >
+          Browser-login-only auth; no service-account/API-key path exists for this endpoint,
+          making it unusable from headless GitHub Actions runners. This is a replacement, not
+          a build-versus-buy comparison against a third-party OSS candidate.
+        failed_rules: []
 
   - name: storage
     category: assets
