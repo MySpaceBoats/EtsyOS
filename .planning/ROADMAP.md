@@ -37,7 +37,12 @@ Full goal, success criteria, and plan history archived at `.planning/milestones/
   3. A generation call that exceeds its configured timeout aborts with an explicit error rather than hanging, and re-running the same brief after a failure leaves exactly one generated artifact, not two.
   4. `mcp-registry.yaml`'s `higgsfield` entry reads `build_in_house` with written justification (mirroring the `assets`/`analytics` precedent), and `MCP.md` still regenerates byte-identically from it via `Scripts/regen-mcp-md.mjs`.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Build the in-house `MCP/higgsfield` wrapper: `@higgsfield/client` v2, `generate_image` + `get_generation_status`, 60s poll cap, idempotent retry, unit + smoke tests (wave 1)
+- [ ] 02-02-PLAN.md — Wire it in: `.mcp.json` local entry, rewritten higgsfield docs/config, `mcp-registry.yaml` → `build_in_house` + `MCP.md` regen, codebase-map refresh (wave 2)
+- [ ] 02-03-PLAN.md — D-07 closure: live credentialed `generate_image` probe, reconcile the Flux endpoint/aspect-ratio assumptions, record dated registry evidence (wave 3, gated on `HF_API_KEY`/`HF_API_SECRET`)
 
 ### Phase 3: Market + SEO MCP Install & Agents
 
@@ -86,7 +91,7 @@ Full goal, success criteria, and plan history archived at `.planning/milestones/
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|-----------------|--------|-----------|
 | 1. MCP Registry & Systematic Audit | v1.0 | 2/2 | Complete | 2026-07-28 |
-| 2. Higgsfield Design-Generation Unblock | v1.1 | 0/? | Not started | - |
+| 2. Higgsfield Design-Generation Unblock | v1.1 | 0/3 | Planned | - |
 | 3. Market + SEO MCP Install & Agents | v1.1 | 0/? | Not started | - |
 | 4. Design & Publishing Agents | v1.1 | 0/? | Not started | - |
 | 5. Niche-to-Draft Orchestration | v1.1 | 0/? | Not started | - |
