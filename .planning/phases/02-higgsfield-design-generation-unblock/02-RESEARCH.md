@@ -426,22 +426,25 @@ mcp.registerTool(
 
 **If this table is empty:** N/A — see entries above; all are LOW-MEDIUM risk and each has a concrete verification path (a live credentialed test call, which D-07 already mandates before the registry justification is finalized).
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should `MCP/higgsfield` be wrapped in the shared read-only gate (`MCP/shared/readonlyGate.ts`), matching `MCP/etsy` and `MCP/printify`?**
+1. **RESOLVED — Should `MCP/higgsfield` be wrapped in the shared read-only gate (`MCP/shared/readonlyGate.ts`), matching `MCP/etsy` and `MCP/printify`?**
    - What we know: Both other *external, write-capable, consequential* MCPs (`etsy`, `printify`) are spawned through `runReadOnlyGate()` in their `run.ts`, requiring `ALLOW_WRITES=true` to permit non-`get_`/`list_`-prefixed (or non-`readOnlyHint`) tool calls. `MCP/storage` (internal infra) does not use it. `generate_image` costs real money/credits per call and is arguably in the same risk category as `printify`'s writes.
    - What's unclear: CONTEXT.md doesn't lock this decision either way — it's not mentioned in the Decisions or Claude's Discretion sections.
    - Recommendation: Flag to the planner/user as a genuine open architectural question rather than silently deciding either way — the pattern strongly suggests "yes, gate it," but it wasn't part of the discussed scope.
+   - Resolution: Plan 02-01 Task 3 deliberately does NOT wire `MCP/higgsfield` into the shared read-only gate. ROADMAP Phase 2 success criterion 1 requires `generate_image` to return an image with only `HF_API_KEY`/`HF_API_SECRET` present in the environment — the gate additionally requires `ALLOW_WRITES=true`, which would contradict that criterion. The `readOnlyHint: false` annotation is retained on `generate_image` so the gate can be added later without touching tool code; D-04's 60s cap and D-05's check-before-kickoff idempotency serve as compensating controls in the interim (recorded as threat T-02-04, disposition "accept", in 02-01-PLAN.md's threat model).
 
-2. **Should idempotency state persist beyond one MCP server process (R2-backed), or is in-process-only acceptable for Phase 2?**
+2. **RESOLVED — Should idempotency state persist beyond one MCP server process (R2-backed), or is in-process-only acceptable for Phase 2?**
    - What we know: In-process-only is simple, testable without live credentials, and technically satisfies HIGGS-03's text within a single process lifetime. Cross-process durability (surviving separate ephemeral GitHub Actions runs) requires R2 persistence, mirroring `MCP/etsy`'s token pattern, and would introduce a `MCP/higgsfield` → `MCP/storage` coupling.
    - What's unclear: Whether Phase 5's `workflow_dispatch`-triggered `Niche-To-Draft` routine will retry a failed `generate_image` call *within the same workflow run* (same process — in-process cache suffices) or via a *separate* workflow re-trigger (new process — in-process cache is lost).
    - Recommendation: Build in-process-only for Phase 2 (satisfies the literal requirement, keeps scope contained), document the cross-process gap explicitly in `MCP/higgsfield/README.md`'s "Statut" section, and let Phase 5's LOOP-02/LOOP-03 failure-handling design (already flagged in STATE.md as "a Phase 5 core deliverable") decide whether to close it there.
+   - Resolution: In-process-only decided for Phase 2, per Plan 02-01 Task 2; cross-process gap deferred to Phase 5 as documented above.
 
-3. **What is the exact/complete input schema for the Flux endpoint(s), and is `'flux-pro/kontext/max/text-to-image'` really the right one for "default Flux, print-safe square"?**
+3. **RESOLVED — What is the exact/complete input schema for the Flux endpoint(s), and is `'flux-pro/kontext/max/text-to-image'` really the right one for "default Flux, print-safe square"?**
    - What we know: This exact endpoint string is Higgsfield's own README example; the package ships no formal schema for it (`EndpointInputMap` only documents DoP/Speak/Soul).
    - What's unclear: Whether a plainer/cheaper Flux variant exists and is more appropriate; whether `safety_tolerance`/`seed` are required.
    - Recommendation: Treat as a D-07-gated verification item — confirm against the live API once `HF_API_KEY`/`HF_API_SECRET` exist, before finalizing the registry justification.
+   - Resolution: Plan 02-03 Task 1 runs a live probe against the endpoint to verify this assumption before finalizing.
 
 ## Environment Availability
 
