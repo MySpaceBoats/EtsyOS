@@ -77,7 +77,7 @@ interface HiggsfieldClientDeps {
   now?: () => number;
 }
 
-const REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+export const REQUEST_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 export class HiggsfieldClient {
   private http: StatusHttp;

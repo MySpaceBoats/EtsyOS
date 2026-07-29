@@ -11,7 +11,7 @@ serveur MCP dedie.
 |---|---|---|
 | `etsy` | Integration API Etsy — 50+ outils (vendored, voir THIRD_PARTY_NOTICES.md). | Adopte — auth OK, CRUD complet (vendored) |
 | `printify` | Integration API Printify (npm `@tsavo/printify-mcp`, voir THIRD_PARTY_NOTICES.md). | Adopte — auth OK, CRUD complet (npm @tsavo/printify-mcp) |
-| `higgsfield` | Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client. | Build in-house — wrapper @higgsfield/client (v2, HF_API_KEY/HF_API_SECRET) |
+| `higgsfield` | Generation d'images (Popcorn Auto) — wrapper in-house autour de @higgsfield/client. | Build in-house — wrapper @higgsfield/client (v2, HF_API_KEY/HF_API_SECRET) |
 | `storage` | Interface de stockage S3-compatible (Cloudflare R2). | Adopte — client R2 construit (post-P0) |
 | `quality` | Controle qualite pre-publication (copyright, politique Etsy, doublons). | Non audite — differe |
 | `competitor` | Analyse des concurrents — boutiques, listings, prix, positionnement. | Non audite — differe |

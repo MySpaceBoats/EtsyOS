@@ -98,7 +98,7 @@ servers:
 
   - name: higgsfield
     category: product_platforms
-    role_fr: "Generation d'images (Flux) — wrapper in-house autour de @higgsfield/client."
+    role_fr: "Generation d'images (Popcorn Auto) — wrapper in-house autour de @higgsfield/client."
     status: evaluated
     status_label: "Build in-house — wrapper @higgsfield/client (v2, HF_API_KEY/HF_API_SECRET)"
     maturity: unknown

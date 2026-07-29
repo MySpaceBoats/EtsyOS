@@ -4,6 +4,7 @@ import {
   HiggsfieldClient,
   HiggsfieldTimeoutError,
   HiggsfieldGenerationError,
+  REQUEST_ID_RE,
 } from "./higgsfieldClient.ts";
 
 export function buildServer(client: HiggsfieldClient): McpServer {
@@ -45,7 +46,7 @@ export function buildServer(client: HiggsfieldClient): McpServer {
     {
       description: "Check the status of a prior Higgsfield generation by request_id",
       inputSchema: {
-        request_id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+        request_id: z.string().regex(REQUEST_ID_RE),
       },
       annotations: { readOnlyHint: true },
     },
