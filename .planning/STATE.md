@@ -5,16 +5,15 @@ milestone_name: Market/SEO/Design MCPs
 current_phase: 02
 current_phase_name: higgsfield-design-generation-unblock
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-07-29T11:14:28.993Z"
+stopped_at: "Phase 02 Plan 03: live probe run, blocked on Higgsfield account credits + Flux model unavailable (see blockers). Task 2 (registry maturity bump) not run — no successful live call occurred."
+last_updated: "2026-07-29T12:13:09.751Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 02 execution started
 progress:
-  total_phases: 7
+  total_phases: 1
   completed_phases: 0
   total_plans: 3
   completed_plans: 2
-  percent: 0
 ---
 
 # Project State
@@ -33,7 +32,7 @@ Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-07-29 — Phase 02 execution started
 
-Progress: [░░░░░░░░░░] 0% (0/4 v1.1 phases complete)
+Progress: [███████░░░] 67% (0/4 v1.1 phases complete)
 
 ### v1.1 Phase Tracking
 
@@ -88,6 +87,8 @@ Full log in PROJECT.md Key Decisions table.
 - [Phase ?]: get_generation_status is hand-rolled HTTP (no public SDK status-check method exists in @higgsfield/client v2); idempotency state is in-process only, cross-process durability deferred
 - [Phase ?]: Higgsfield registry justification records the D-07 live-test state as pending credentials, never claiming a completed live call; maturity kept at unknown until plan 02-03's live test succeeds
 - [Phase ?]: MCP.md's hand-written Statut prose updated by hand to count higgsfield among built servers (11 skeletons remain, down from 12) — the regen script never touches prose outside the markers
+- [Phase ?]: Plan 02-03 live probe: Higgsfield's real API (GET /models) lists 13 models total (DoP video, Popcorn Auto, 4 Soul variants, Soul ID) — no Flux-branded model exists on this account/API at all. D-01's 'Flux' default is unimplementable as locked; RESEARCH.md assumption A1 is settled false in a stronger way than anticipated (not just a wrong endpoint string). Needs a human product decision on the real default model (candidates: higgsfield-ai/popcorn/auto or higgsfield-ai/soul/standard, but Soul was the model D-01 explicitly ruled out).
+- [Phase ?]: Plan 02-03 live probe: every real text2image model tried (higgsfield-ai/popcorn/auto, higgsfield-ai/soul/standard, higgsfield-ai/soul/v2/standard) returned 403 {detail: not_enough_credits} from the live API — confirming RESEARCH.md assumption A5 (credit sufficiency) as a real, current blocker, not a hypothetical. mcp-registry.yaml's higgsfield maturity stays unknown and justification stays pending per D-07 — no live call has succeeded.
 
 ### Pending Todos
 
@@ -103,6 +104,7 @@ Full log in PROJECT.md Key Decisions table.
 - Pre-existing, still out of scope for v1.1 (tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence.
 - `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way and rewrites the `higgsfield` entry (direct install, no Adapter Layer this milestone).
 - `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — not directly relevant to v1.1's direct-install approach, but still unresolved.
+- Phase 2 Plan 03 BLOCKED: Higgsfield Cloud account has insufficient credits for any text2image generation (confirmed via live 403 not_enough_credits on 3 different models) AND has no Flux model at all (D-01's locked default is unimplementable). Needs Reda to (1) top up Higgsfield Cloud credits/plan at cloud.higgsfield.ai, and (2) decide the real default model to replace Flux (higgsfield-ai/popcorn/auto is the closest fast/general-purpose match; Soul was explicitly rejected by D-01). Until both are resolved, HIGGS-02's registry justification cannot honestly claim a completed live call.
 
 ## Deferred Items
 
@@ -114,9 +116,9 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-29T11:14:28.989Z
-Stopped at: Completed 02-02-PLAN.md
-Resume file: None
+Last session: 2026-07-29T12:13:09.688Z
+Stopped at: Phase 02 Plan 03: live probe run, blocked on Higgsfield account credits + Flux model unavailable (see blockers). Task 2 (registry maturity bump) not run — no successful live call occurred.
+Resume file: 02-03-PLAN.md
 
 ## Operator Next Steps
 
