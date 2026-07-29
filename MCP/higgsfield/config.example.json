@@ -1,7 +1,5 @@
 {
   "name": "higgsfield",
-  "enabled": false,
-  "transport": "url",
-  "url": "https://mcp.higgsfield.ai/mcp",
-  "auth": "browser-login (Higgsfield account) — no API key"
+  "enabled": true,
+  "credentials_env": ["HF_API_KEY", "HF_API_SECRET"]
 }

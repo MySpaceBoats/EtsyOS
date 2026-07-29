@@ -1,16 +1,26 @@
 # Interface — MCP higgsfield
 
-Hosted remote MCP server — `https://mcp.higgsfield.ai/mcp`. No local process, no stdio transport: this is a
-URL-based MCP connector (streamable HTTP, per Higgsfield's own docs at `higgsfield.ai/mcp`).
+Local stdio MCP server.
 
-## Tools
+## Methodes exposees
 
-Not enumerated here — discovered dynamically via the MCP `tools/list` call once connected (image/video
-generation, character training, video-to-prompt analysis, generation history). See
-`https://higgsfield.ai/mcp` for the current feature marketing page; no machine-readable tool reference was
-publicly available at the time of writing.
+| Tool | Read-only | Description |
+|---|---|---|
+| `generate_image` | non | Flux text-to-image, square 1:1 default, 60s poll cap |
+| `get_generation_status` | oui | Verifie le statut d'une generation par `request_id` |
 
-## Auth
+## Schema d'entree
 
-Browser-based, through the user's Higgsfield account — not an API key. Nothing to store in `.env` or
-GitHub Actions secrets for this one.
+Voir les schemas Zod dans `src/server.ts`.
+
+- `generate_image`: `prompt` (string, requis — un prompt deja finalise ; aucun prompt engineering
+  n'a lieu dans ce serveur), `aspect_ratio` (string, optionnel, defaut `1:1`).
+- `get_generation_status`: `request_id` (string, requis, restreint au charset `[A-Za-z0-9_-]`).
+
+## Schema de sortie
+
+Chaque tool retourne l'enveloppe standard `{ content: [{ type: "text", text }] }` portant du JSON.
+
+- `generate_image` retourne `request_id` et `url` en cas de succes. Un timeout ou un statut
+  terminal non-complete revient comme un resultat d'erreur MCP, jamais comme une URL.
+- `get_generation_status` retourne le statut brut du job.

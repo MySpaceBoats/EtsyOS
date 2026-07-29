@@ -13,8 +13,8 @@
       "args": ["--prefix", "MCP/storage", "start"]
     },
     "higgsfield": {
-      "type": "http",
-      "url": "https://mcp.higgsfield.ai/mcp"
+      "command": "npm",
+      "args": ["--prefix", "MCP/higgsfield", "start"]
     }
   }
 }

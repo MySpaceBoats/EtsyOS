@@ -2,32 +2,50 @@
 type: mcp-server
 layer: mcp
 created: 2026-07-17
-updated: 2026-07-17
-status: phase-3-hosted-remote
+updated: 2026-07-29
+status: phase-2-implemented
 ---
 
 # MCP — higgsfield
 
 ## Role
 
-Image/video generation (30+ models: Soul, Cinema Studio, Flux, Kling) for `Design-Agent` mockups and
-product visuals — Phase 3, not Phase 1.
+Image generation via Higgsfield Flux (square 1:1 print-safe default) — in-house wrapper around
+`@higgsfield/client` v2. Consumed by `Design-Agent` in Phase 4.
 
-## No local server — hosted remote MCP
+## Setup
 
-Unlike `etsy`/`printify`, there is no code to run here. Higgsfield hosts the MCP server itself at
-`https://mcp.higgsfield.ai/mcp`. Integration is registering that URL as a remote MCP server (see root
-`.mcp.json`) — auth happens via browser login through the Higgsfield account, not an API key/env var.
+```bash
+cd MCP/higgsfield
+npm install
+cp .env.example .env   # fill in HF_API_KEY / HF_API_SECRET
+npm start               # stdio MCP server
+```
 
-For a GitHub Actions runner (headless, no browser) this means the `Design-Agent`/`Mockup-Generation`
-routine cannot authenticate the same way a local Claude Code session does. Not solved here — needs
-Higgsfield's headless/service-account auth story investigated before Phase 3 (see ROADMAP.md).
+Credentials come from the Higgsfield Cloud dashboard at `cloud.higgsfield.ai`. CI supplies the same
+two vars from GitHub Actions Secrets, matching `etsy`/`printify`/`storage`.
 
-## Configuration
+## Tools
 
-See `config.example.json` — no credentials env var, just the server URL.
+See `interface.md`. 2 tools: `generate_image`, `get_generation_status`.
+
+## Tests
+
+`npm test` — Node's built-in test runner. No live Higgsfield API call is made; tests cover config
+loading, the poll-timeout path, and idempotent retry only.
 
 ## Statut
 
-`non-implemente` — remote endpoint identified and documented, not yet wired into any routine. Out of Phase
-1 scope (auth for Etsy/Printify only).
+Phase 2 — implemented. Two facts on the record:
+
+- Prompt construction lives in `Design-Agent`, not here — `generate_image` is a thin pass-through
+  (D-03).
+- Idempotency is scoped to a single MCP server process lifetime. Higgsfield request ids are
+  server-assigned UUIDs, and the promptHash-to-request_id map is in-process only, so a process
+  restart between a failure and its retry can produce a second artifact. Cross-process durability
+  (R2-backed, mirroring `MCP/etsy`'s remote token store) is deliberately deferred to the Phase 5
+  failure-handling work.
+
+This server is intentionally not wrapped in `MCP/shared/readonlyGate.ts`, unlike `etsy` and
+`printify`, because ROADMAP Phase 2 criterion 1 requires generation to work with only the two
+credential vars present.
