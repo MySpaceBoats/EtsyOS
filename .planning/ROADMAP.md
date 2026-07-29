@@ -37,13 +37,14 @@ Full goal, success criteria, and plan history archived at `.planning/milestones/
   3. A generation call that exceeds its configured timeout aborts with an explicit error rather than hanging, and re-running the same brief after a failure leaves exactly one generated artifact, not two.
   4. `mcp-registry.yaml`'s `higgsfield` entry reads `build_in_house` with written justification (mirroring the `assets`/`analytics` precedent), and `MCP.md` still regenerates byte-identically from it via `Scripts/regen-mcp-md.mjs`.
 
-**Plans**: 2/3 plans executed
+**Plans**: 2/4 plans executed
 
 Plans:
 
 - [x] 02-01-PLAN.md — Build the in-house `MCP/higgsfield` wrapper: `@higgsfield/client` v2, `generate_image` + `get_generation_status`, 60s poll cap, idempotent retry, unit + smoke tests (wave 1)
 - [x] 02-02-PLAN.md — Wire it in: `.mcp.json` local entry, rewritten higgsfield docs/config, `mcp-registry.yaml` → `build_in_house` + `MCP.md` regen, codebase-map refresh (wave 2)
 - [ ] 02-03-PLAN.md — D-07 closure: live credentialed `generate_image` probe, reconcile the Flux endpoint/aspect-ratio assumptions, record dated registry evidence (wave 3, gated on `HF_API_KEY`/`HF_API_SECRET`)
+- [ ] 02-04-PLAN.md — Gap closure: fix the `hashKey()` cache-key collision (CR-01) with a regression test, propagate the model-name amendment into `mcp-registry.yaml`/`MCP.md` (WR-01), share the request-id regex (WR-02), re-run the live probe once and bump registry maturity only on a real success (wave 4)
 
 ### Phase 3: Market + SEO MCP Install & Agents
 
