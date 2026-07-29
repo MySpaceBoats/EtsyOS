@@ -23,14 +23,13 @@
 - Tools included: shop management, product CRUD, image upload, catalog browsing, optional AI generation (Replicate)
 - Full CRUD support (create/update/delete/publish) — **⚠️ no read-only mode, convention-based restriction until Phase 4 Quality-Agent gate**
 
-**Higgsfield AI (Image/Video Generation):**
-- Integration point: `MCP/higgsfield` (remote MCP, not local server)
-- What it's used for: AI image and video generation (30+ models: Soul, Cinema Studio, Flux, Kling)
-- Endpoint: `https://mcp.higgsfield.ai/mcp` (remote HTTP MCP server)
-- Auth: browser login via Higgsfield account (not API key/env var)
-- Environment variable: `HIGGSFIELD_API_KEY` (defined, not yet used)
-- Status: Phase 3 only; remote MCP identified but not integrated into CI routines
-- Known limitation: headless/service-account authentication for GitHub Actions runners not yet implemented
+**Higgsfield AI (Image Generation):**
+- Integration point: `MCP/higgsfield` (local in-house `@higgsfield/client` v2 wrapper, stdio server)
+- What it's used for: AI image generation via Higgsfield Flux (square 1:1 print-safe default)
+- Auth: `HF_API_KEY` plus `HF_API_SECRET` read from the environment
+- Environment variables: `HF_API_KEY`, `HF_API_SECRET`
+- Status: Phase 2 — built and unit-tested (mocked); wired into `.mcp.json` and `mcp-registry.yaml`
+- Known limitation: none — headless CI auth (the prior blocker) is exactly what Phase 2 delivers
 
 ## Data Storage
 
@@ -62,7 +61,7 @@
 - Custom (multi-provider):
   - **Etsy**: OAuth2 PKCE (S256) — user initiates via `npm run authorize`, caches tokens locally
   - **Printify**: personal access token (Bearer, stateless)
-  - **Higgsfield**: browser login (not CI-compatible yet)
+  - **Higgsfield**: `HF_API_KEY`/`HF_API_SECRET` (env vars, CI-compatible)
 
 **Implementation:**
 - `MCP/etsy/scripts/authorize.ts` - interactive OAuth2 PKCE flow (one-time per Etsy account)
@@ -111,7 +110,7 @@
 - `ETSY_SHOP_ID` - Shop identifier (obtained via `npm run authorize`)
 - `PRINTIFY_API_KEY` - Personal access token (from Printify account)
 - `PRINTIFY_SHOP_ID` - Optional (auto-selected if omitted)
-- `HIGGSFIELD_API_KEY` - Higgsfield API key (for future Phase 3)
+- `HF_API_KEY`, `HF_API_SECRET` - Higgsfield Cloud API credentials (Phase 2)
 - `R2_ACCESS_KEY_ID` - Cloudflare R2 access key
 - `R2_SECRET_ACCESS_KEY` - Cloudflare R2 secret key
 - `R2_BUCKET` - Cloudflare R2 bucket name
@@ -143,8 +142,8 @@
 - Documented: 60 requests/minute
 - Not enforced in code yet (Phase 1); handled by convention
 
-**Higgsfield AI (remote MCP):**
-- Not yet known (Phase 3)
+**Higgsfield AI:**
+- Not yet known (Phase 2, no live-credentialed call performed yet — see mcp-registry.yaml)
 
 ## MCP Server Status
 
@@ -152,7 +151,7 @@
 |--------|--------|------|---------------------|
 | `etsy` | ✅ Phase 1 | OAuth2 PKCE | Etsy API v3 |
 | `printify` | ✅ Phase 1 | Bearer token | @tsavo/printify-mcp (npm) |
-| `higgsfield` | Remote only (Phase 3) | Browser login | https://mcp.higgsfield.ai/mcp |
+| `higgsfield` | Local in-house wrapper (Phase 2) | API key + secret | MCP/higgsfield (`@higgsfield/client` v2) |
 | `market` | Skeleton | TBD | Etsy Search API (future) |
 | `seo` | Skeleton | None | Internal + Etsy metadata |
 | `analytics` | Skeleton | TBD | Etsy API v3 + Printify API |
@@ -180,7 +179,7 @@
 **API Key Rotation:**
 - Etsy: refresh tokens rotate on every use (automatic, handled by token refresh logic)
 - Printify: personal access token (no rotation; manual update required)
-- Higgsfield: browser login (future; rotation via Higgsfield account)
+- Higgsfield: `HF_API_KEY`/`HF_API_SECRET` (no automatic rotation; manual regeneration via the Higgsfield Cloud dashboard's API keys)
 
 ---
 

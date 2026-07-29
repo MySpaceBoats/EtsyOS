@@ -16,11 +16,19 @@
 - Impact: Blocks all automated routines that depend on Etsy MCP — `Printify-Sync`, `Market-Scan`, `Analytics`, any future read-only operations.
 - Fix approach: Persist refresh_token to GitHub secret via `gh secret set` at job end (see `.github/workflows/` pattern), or write to R2 storage (`/Storage` MCP, not yet implemented). Requires implementing one of: (a) `gh` CLI calls in workflows + GitHub token auth, or (b) R2 write capability in `MCP/storage`.
 
-**Higgsfield Headless Auth Unresolved (Blocks Phase 3):**
-- Issue: `MCP/higgsfield` is a hosted remote MCP at `https://mcp.higgsfield.ai/mcp`. Authentication happens via browser login to Higgsfield account, which cannot work in headless GitHub Actions runners.
-- Files: `MCP/higgsfield/README.md`, `ROADMAP.md` (Phase 3)
-- Impact: `Design-Agent` and `Mockup-Generation` routine cannot authenticate in CI/CD; mockup generation will always fail on automated runs.
-- Fix approach: Contact Higgsfield to enable service-account auth, API key auth, or OAuth headless flow before Phase 3. Alternatively, redesign mockup generation to avoid Higgsfield (use local image tools or Replicate instead).
+**Higgsfield Headless Auth Unresolved — RESOLVED by Phase 2:**
+- Issue (as originally analyzed 2026-07-21): `MCP/higgsfield` was a hosted remote MCP at
+  `https://mcp.higgsfield.ai/mcp`. Authentication happened via browser login to a Higgsfield
+  account, which could not work in headless GitHub Actions runners.
+- Resolution: Phase 2 (v1.1) replaced the hosted remote with an in-house `MCP/higgsfield`
+  wrapper around `@higgsfield/client` v2, authenticated purely via `HF_API_KEY`/`HF_API_SECRET`
+  environment variables. No browser login sits in the path any more; the server runs as a local
+  stdio process (`npm --prefix MCP/higgsfield start`) identically to `etsy`/`printify`/`storage`.
+- Files: `MCP/higgsfield/README.md`, `MCP/higgsfield/src/higgsfieldClient.ts`, `.mcp.json`,
+  `mcp-registry.yaml`
+- Remaining follow-up (not a blocker): a live `generate_image` call against real Higgsfield Cloud
+  credentials is still pending (D-06/D-07) — the SDK integration is built and unit-tested with
+  mocked HTTP only, tracked in plan 02-03.
 
 **12 of 15 MCP Domains Are Skeleton Stubs (Blocking Entire Roadmap):**
 - Issue: Only `MCP/etsy` and `MCP/printify` are implemented. The remaining 12 — `storage`, `market`, `analytics`, `pricing`, `experiments`, `quality`, `seo`, `assets`, `knowledge`, `publishing`, `competitor`, `notifications` — are empty README skeletons with no code.
@@ -84,11 +92,16 @@
 - Current mitigation: Tools come from upstream MCPs which may validate; not explicit in EtsyOS.
 - Recommendations: Add input validation wrapper around tool execution — sanitize strings, validate numeric ranges, check for SQL/command injection patterns.
 
-**Higgsfield Remote MCP HTTPS-Only but No Certificate Pinning:**
-- Risk: MITM attack on Higgsfield connection if DNS is compromised or network is hostile.
-- Files: `.mcp.json` (line 13, hardcoded `https://mcp.higgsfield.ai/mcp`)
-- Current mitigation: HTTPS required.
-- Recommendations: (1) Implement certificate pinning for Higgsfield endpoint. (2) Verify Higgsfield cert against known fingerprint on first connection.
+**Higgsfield API HTTPS-Only but No Certificate Pinning:**
+- Risk: MITM attack on the outbound connection if DNS is compromised or network is hostile. The
+  referenced `.mcp.json` remote-URL line no longer exists (Phase 2 replaced it with a local
+  `npm --prefix MCP/higgsfield start` entry); the TLS surface is now the outbound HTTP call from
+  `MCP/higgsfield/src/higgsfieldClient.ts` to the Higgsfield API base host, not a Claude Code MCP
+  connection.
+- Files: `MCP/higgsfield/src/higgsfieldClient.ts`
+- Current mitigation: HTTPS required (enforced by `@higgsfield/client`'s base URL).
+- Recommendations: (1) Implement certificate pinning for the Higgsfield API host. (2) Verify the
+  Higgsfield cert against a known fingerprint on first connection.
 
 ---
 
