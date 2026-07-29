@@ -5,15 +5,15 @@ milestone_name: Market/SEO/Design MCPs
 current_phase: 02
 current_phase_name: higgsfield-design-generation-unblock
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-07-29T11:06:29.004Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-07-29T11:14:28.993Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 02 execution started
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-07-28)
 ## Current Position
 
 Phase: 02 (higgsfield-design-generation-unblock) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-07-29 — Phase 02 execution started
 
@@ -70,6 +70,7 @@ Progress: [░░░░░░░░░░] 0% (0/4 v1.1 phases complete)
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 02 P01 | 15min | 3 tasks | 8 files |
+| Phase 02 P02 | 12min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,8 @@ Full log in PROJECT.md Key Decisions table.
 - Roadmap numbering continues the integer sequence at Phase 2 (v1.0 consumed only Phase 1); Backlog 999.1-999.3 are placeholders, not consumed integers.
 - [Phase ?]: MCP/higgsfield built as an in-house @higgsfield/client v2 wrapper (env-only HF_API_KEY/HF_API_SECRET auth); run.ts deliberately not wrapped in the shared read-only gate, per ROADMAP Phase 2 criterion 1
 - [Phase ?]: get_generation_status is hand-rolled HTTP (no public SDK status-check method exists in @higgsfield/client v2); idempotency state is in-process only, cross-process durability deferred
+- [Phase ?]: Higgsfield registry justification records the D-07 live-test state as pending credentials, never claiming a completed live call; maturity kept at unknown until plan 02-03's live test succeeds
+- [Phase ?]: MCP.md's hand-written Statut prose updated by hand to count higgsfield among built servers (11 skeletons remain, down from 12) — the regen script never touches prose outside the markers
 
 ### Pending Todos
 
@@ -111,8 +114,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-29T11:06:29.000Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-07-29T11:14:28.989Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
