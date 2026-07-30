@@ -74,4 +74,4 @@ vendored server is upstream's responsibility to test.
 ## Statut
 
 Phase 1 — OAuth2 PKCE auth wired to the vendored `etsy-mcp-2026-complete` server, smoke-tested end to end
-(initialize handshake). Refresh-token persistence for CI runners still open.
+(initialize handshake). Read-only gate and R2 token persistence implemented and tested.

@@ -48,7 +48,8 @@ EtsyOS/
 
 ## Statut
 
-Fondation en place. Phase 1 (auth Etsy + Printify) implementee — voir MCP/etsy et MCP/printify, tous deux
-vendored depuis des serveurs MCP existants (voir THIRD_PARTY_NOTICES.md) plutot que construits maison, avec
-smoke-tests bout-en-bout qui passent. Reste de la logique metier (agents, routines, autres MCP) non
+Phase 1 implementee — auth Etsy (OAuth2 PKCE + refresh token persistence via R2) et Printify (token personnel)
+fonctionnent, gate d'ecriture (`MCP/shared/readonlyGate.ts`) bloque les outils non-read-only par defaut, MCP
+`storage` (client R2) est operationnel, et la routine `Health-Check` est pleinement automatisée via GitHub
+Actions. Smoke-tests bout-en-bout passent. Reste la logique metier (agents, MCP market/seo/etc, routines) non
 implementee. Voir ROADMAP.md pour l'ordre d'implementation.
