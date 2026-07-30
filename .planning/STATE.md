@@ -6,15 +6,14 @@ current_phase: 02
 current_phase_name: higgsfield-design-generation-unblock
 status: executing
 stopped_at: "Phase 02 Plan 03 (continuation): Flux confirmed unavailable via live GET /models (owner-approved swap to higgsfield-ai/popcorn/auto applied). Live probe.live re-run with new credentials still returns 403 not_enough_credits on Popcorn Auto. Task 2 (registry maturity bump) still not run -- no successful live call has occurred."
-last_updated: "2026-07-29T12:49:47.443Z"
+last_updated: "2026-07-29T16:30:04.680Z"
 last_activity: 2026-07-29
 last_activity_desc: Phase 02 execution started
 progress:
-  total_phases: 7
+  total_phases: 1
   completed_phases: 0
-  total_plans: 3
-  completed_plans: 2
-  percent: 0
+  total_plans: 4
+  completed_plans: 3
 ---
 
 # Project State
@@ -29,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-07-28)
 ## Current Position
 
 Phase: 02 (higgsfield-design-generation-unblock) — EXECUTING
-Plan: 3 of 3
-Status: Ready to execute
+Plan: 1 of 4
+Status: Executing Phase 02
 Last activity: 2026-07-29 — Phase 02 execution started
 
 Progress: [███████░░░] 67% (0/4 v1.1 phases complete)
@@ -107,6 +106,7 @@ Full log in PROJECT.md Key Decisions table.
 - `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way and rewrites the `higgsfield` entry (direct install, no Adapter Layer this milestone).
 - `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — not directly relevant to v1.1's direct-install approach, but still unresolved.
 - Phase 2 Plan 03 STILL BLOCKED (checked again 2026-07-29 with fresh credentials): the Flux-unavailable half of the original blocker is resolved — Reda approved `higgsfield-ai/popcorn/auto` as the new default, and the code/docs now reflect it. The credits half is NOT resolved: a live probe with the new credentials against Popcorn Auto (the cheapest text2image model on the account, ~1.47 credits) still returned `403 not_enough_credits`. Needs Reda to top up Higgsfield Cloud credits/plan at cloud.higgsfield.ai before any live `generate_image` call can succeed. Until then, HIGGS-02's registry justification cannot honestly claim a completed live call and `maturity` stays `unknown`.
+- Plan 02-04 Task 3 re-checked the same blocker once more (2026-07-29, same .env credentials): `npm --prefix MCP/higgsfield run probe:live` again returned `{"error":"Not enough credits","type":"NotEnoughCreditsError"}`, exit code 1. No code or credential change occurred between this attempt and 02-03's. `mcp-registry.yaml`'s higgsfield `maturity` and `justification` are unchanged (still `unknown` / pending) — the biconditional (`maturity: beta` present iff a dated success justification is present) holds. Nothing left to re-check without a credit top-up at cloud.higgsfield.ai.
 
 ## Deferred Items
 
