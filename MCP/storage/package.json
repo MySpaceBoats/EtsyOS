@@ -3,16 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "EtsyOS MCP server — S3-compatible object storage (Cloudflare R2)",
+  "description": "EtsyOS storage MCP server — Cloudflare R2 (S3-compatible) client over aws4fetch",
   "scripts": {
-    "start": "node --env-file-if-exists=.env --experimental-strip-types src/run.ts",
+    "start": "node --env-file=.env --experimental-strip-types src/run.ts",
     "typecheck": "tsc -p . --noEmit",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1096.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.24.1"
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "aws4fetch": "^1.0.20"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

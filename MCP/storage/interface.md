@@ -1,19 +1,50 @@
 # Interface — MCP storage
 
-## Methodes exposees
+Transport: stdio. Protocol: MCP. Server name: `storage`.
 
-| Tool | Read-only | Description |
-|---|---|---|
-| `storage_upload` | non | Upload un objet (body base64) vers R2 |
-| `storage_download` | oui | Telecharge un objet (retourne base64, ou `null` si absent) |
-| `storage_delete` | non (destructif) | Supprime un objet |
-| `storage_list` | oui | Liste les cles d'un bucket, filtre optionnel par prefixe |
+Toutes les reponses d'outil sont retournees en `content[0].text` (JSON stringifie).
 
-## Schema d'entree
+## `upload`
 
-Voir les schemas Zod dans `src/server.ts`.
+Entree :
 
-## Schema de sortie
+```json
+{ "key": "string", "contentBase64": "string", "contentType": "string" }
+```
 
-Chaque tool retourne `{ content: [{ type: "text", text }] }` — texte brut ou JSON stringifie
-selon le tool.
+Sortie : `{ "key": string, "url": string, "checksum": string }` — `checksum` = sha256 hex des octets uploades.
+
+## `download`
+
+Entree : `{ "key": "string" }`
+
+Sortie : `{ "contentBase64": string, "contentType": string }`
+
+## `delete`
+
+Entree : `{ "key": "string" }`
+
+Sortie : `{ "deleted": true }`
+
+## `list`
+
+Entree : `{ "prefix": "string" }` (`prefix` optionnel)
+
+Sortie : `{ "keys": string[] }`
+
+## `getSignedUrl`
+
+Entree : `{ "key": "string", "expiresInSeconds": number }`
+
+Sortie : `{ "url": string }` — URL GET presignee (SigV4 query), pour bucket prive.
+
+## `publicUrl`
+
+Entree : `{ "key": "string" }`
+
+Sortie : `{ "url": string }` — requiert `R2_PUBLIC_URL_BASE` ; leve une erreur sinon.
+
+## Erreurs
+
+Les reponses HTTP non-2xx de R2 sont normalisees en `Error("R2 <action> <key> failed: [<status>] <detail>")`
+et propagees telles quelles dans la reponse d'outil MCP.
