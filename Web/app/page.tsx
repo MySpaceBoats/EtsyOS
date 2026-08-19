@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getProducts, getQueue, getRecentEvents, getStateIndex, getWorkflows } from "@/lib/state";
+import { getProducts, getRecentEvents, getStateIndex, getWorkflows } from "@/lib/state";
 import { STEP_IDS, STEP_LABELS, type StepId } from "@/lib/engine-types";
 import { PageHeader, StatCard, Meter, StatusBadge, EmptyState, fmtMs, fmtDate } from "@/components/control/primitives";
 import { WorkflowProgress, WorkflowRowLink } from "@/components/control/workflow-graph";
@@ -10,12 +10,11 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [index, workflows, products, events, queue] = await Promise.all([
+  const [index, workflows, products, events] = await Promise.all([
     getStateIndex(),
     getWorkflows(),
     getProducts(),
     getRecentEvents(40),
-    getQueue(),
   ]);
 
   if (!index) {
@@ -32,8 +31,6 @@ export default async function DashboardPage() {
   const awaiting = workflows.filter((w) => w.status === "paused").length;
   const rejected = products.filter((p) => p.validation && !p.validation.approved).length;
   const failed = workflows.filter((w) => w.status === "failed").length;
-  const pendingTasks = queue.filter((t) => t.status === "pending" || t.status === "running").length;
-  const deadTasks = queue.filter((t) => t.status === "dead").length;
 
   const totalDuration = (w: (typeof workflows)[number]) =>
     w.steps.reduce((s, st) => s + (st.durationMs ?? 0), 0);
@@ -61,7 +58,7 @@ export default async function DashboardPage() {
         <StatCard label="Produits" value={index.products.total} hint={`${published} publiés · ${simulated} simulés (dry-run)`} />
         <StatCard label="Rejetés" value={rejected} hint="décision humaine" />
         <StatCard label="Erreurs workflow" value={failed} hint={failed ? "voir Workflows" : "aucune"} />
-        <StatCard label="Tâches en file" value={pendingTasks} hint={deadTasks ? `${deadTasks} morte(s)` : "file saine"} />
+        <StatCard label="File d’attente" value="—" hint="Consulter la page Queue pour le détail opérationnel" />
         <StatCard label="Durée moyenne pipeline" value={fmtMs(avgWorkflowMs)} hint={`${doneWfs.length} run(s) terminés`} />
         <StatCard label="Dernière activité" value={<span className="text-base">{fmtDate(index.updatedAt)}</span>} />
       </div>

@@ -3,18 +3,28 @@
 // runtime — no @octokit, no environment branching, no filesystem access. This
 // is the app's ONLY database. See Web/README.md for the safety boundary.
 
+import { getOptionalRequestContext } from "@cloudflare/next-on-pages";
+
 const API = "https://api.github.com";
 
+type RuntimeEnv = Record<string, string | undefined>;
+
+function runtimeValue(name: string): string | undefined {
+  const context = getOptionalRequestContext();
+  const env = (context?.env ?? {}) as RuntimeEnv;
+  return env[name] ?? process.env[name];
+}
+
 function repo(): string {
-  return process.env.GITHUB_REPO || "MySpaceBoats/EtsyOS";
+  return runtimeValue("GITHUB_REPO") || "MySpaceBoats/EtsyOS";
 }
 
 export function branch(): string {
-  return process.env.GITHUB_BRANCH || "main";
+  return runtimeValue("GITHUB_BRANCH") || "main";
 }
 
 function headers(): HeadersInit {
-  const token = process.env.GITHUB_TOKEN;
+  const token = runtimeValue("GITHUB_TOKEN");
   if (!token) {
     throw new Error("GITHUB_TOKEN is not set (and MOCK_DATA is not enabled).");
   }
@@ -54,29 +64,64 @@ export interface FileResult {
 // Short revalidate window so a dashboard listing N products doesn't hammer
 // GitHub's 5000/hr authenticated rate limit on every page load.
 const READ_REVALIDATE = 30;
+const READ_CACHE_TTL_MS = READ_REVALIDATE * 1_000;
 
-export async function listDir(path: string): Promise<DirEntry[]> {
-  const url = `${API}/repos/${repo()}/contents/${path}?ref=${branch()}`;
-  const res = await fetch(url, {
-    headers: headers(),
-    next: { revalidate: READ_REVALIDATE },
-  });
-  if (res.status === 404) return [];
-  if (!res.ok) throw new Error(`listDir ${path}: ${res.status} ${await res.text()}`);
-  const json = (await res.json()) as DirEntry[];
-  return Array.isArray(json) ? json : [];
+type CacheEntry<T> = { expiresAt: number; promise: Promise<T> };
+const directoryCache = new Map<string, CacheEntry<DirEntry[]>>();
+const fileCache = new Map<string, CacheEntry<FileResult | null>>();
+
+function cacheKey(path: string): string {
+  return `${repo()}@${branch()}:${path}`;
 }
 
-export async function getFile(path: string): Promise<FileResult | null> {
-  const url = `${API}/repos/${repo()}/contents/${path}?ref=${branch()}`;
-  const res = await fetch(url, {
-    headers: headers(),
-    next: { revalidate: READ_REVALIDATE },
+function cached<T>(cache: Map<string, CacheEntry<T>>, key: string, loader: () => Promise<T>): Promise<T> {
+  const current = cache.get(key);
+  if (current && current.expiresAt > Date.now()) return current.promise;
+  const promise = loader().catch((error) => {
+    cache.delete(key);
+    throw error;
   });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`getFile ${path}: ${res.status} ${await res.text()}`);
-  const json = (await res.json()) as { content: string; sha: string };
-  return { content: fromBase64(json.content), sha: json.sha };
+  cache.set(key, { expiresAt: Date.now() + READ_CACHE_TTL_MS, promise });
+  return promise;
+}
+
+export function invalidateReadCache(path?: string): void {
+  if (!path) {
+    directoryCache.clear();
+    fileCache.clear();
+    return;
+  }
+  const suffix = `:${path}`;
+  for (const key of directoryCache.keys()) if (key.endsWith(suffix)) directoryCache.delete(key);
+  for (const key of fileCache.keys()) if (key.endsWith(suffix)) fileCache.delete(key);
+}
+
+export function listDir(path: string): Promise<DirEntry[]> {
+  return cached(directoryCache, cacheKey(path), async () => {
+    const url = `${API}/repos/${repo()}/contents/${path}?ref=${branch()}`;
+    const res = await fetch(url, {
+      headers: headers(),
+      next: { revalidate: READ_REVALIDATE },
+    });
+    if (res.status === 404) return [];
+    if (!res.ok) throw new Error(`listDir ${path}: ${res.status} ${await res.text()}`);
+    const json = (await res.json()) as DirEntry[];
+    return Array.isArray(json) ? json : [];
+  });
+}
+
+export function getFile(path: string): Promise<FileResult | null> {
+  return cached(fileCache, cacheKey(path), async () => {
+    const url = `${API}/repos/${repo()}/contents/${path}?ref=${branch()}`;
+    const res = await fetch(url, {
+      headers: headers(),
+      next: { revalidate: READ_REVALIDATE },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`getFile ${path}: ${res.status} ${await res.text()}`);
+    const json = (await res.json()) as { content: string; sha: string };
+    return { content: fromBase64(json.content), sha: json.sha };
+  });
 }
 
 export async function putFile(
@@ -99,4 +144,5 @@ export async function putFile(
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`putFile ${path}: ${res.status} ${await res.text()}`);
+  invalidateReadCache(path);
 }

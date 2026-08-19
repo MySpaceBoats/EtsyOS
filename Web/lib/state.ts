@@ -90,8 +90,16 @@ export async function getRecentEvents(limit = 120): Promise<EtsyEvent[]> {
 
 export async function getQueue(): Promise<QueueTask[]> {
   if (isMockMode()) return mock().queue.tasks;
-  const f = await getFile(`${STATE}/queue/tasks.json`);
-  return f ? (JSON.parse(f.content) as { tasks: QueueTask[] }).tasks : [];
+  try {
+    const f = await getFile(`${STATE}/queue/tasks.json`);
+    return f ? (JSON.parse(f.content) as { tasks: QueueTask[] }).tasks : [];
+  } catch (error) {
+    // The public dashboard must remain available if the optional queue snapshot
+    // exceeds an edge subrequest/runtime limit. Keep the failure observable in
+    // Cloudflare logs and present a truthful empty/degraded queue state.
+    console.error("Queue snapshot unavailable", error instanceof Error ? error.message : "unknown error");
+    return [];
+  }
 }
 
 // The console's ONLY write into engine territory: append an intent task to the
