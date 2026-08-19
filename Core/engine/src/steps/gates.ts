@@ -88,6 +88,26 @@ export const validation: WorkflowStep = {
   },
 };
 
+function resultObject(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object") return value as Record<string, unknown>;
+  throw new Error("MCP returned a non-object result");
+}
+
+function firstString(value: Record<string, unknown>, keys: string[]): string | null {
+  for (const key of keys) {
+    const candidate = value[key];
+    if (typeof candidate === "string" && candidate.length > 0) return candidate;
+    if (typeof candidate === "number") return String(candidate);
+  }
+  return null;
+}
+
+function requiredEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing ${name}; live publishing is not configured`);
+  return value;
+}
+
 export const publishing: WorkflowStep = {
   id: "publishing",
   title: "Publishing",
@@ -123,10 +143,69 @@ export const publishing: WorkflowStep = {
       return { result: { published: false, simulated: true, note: "dry-run — aucun appel Printify/Etsy" } };
     }
 
-    // Live path: requires the publishing gate (MCP printify + etsy invoked
-    // from a controlled routine). Not wired yet — refuse rather than pretend.
-    return blocked(
-      "Chemin de publication réel non activé: les MCP printify/etsy doivent être invoqués depuis une routine contrôlée (gate d'écriture Phase 4). Utiliser --dry-run.",
-    );
+    if (!ctx.liveProviders) return blocked("Chemin de publication réel non activé dans la routine contrôlée — relancer avec --live-providers.");
+    if (process.env.ALLOW_WRITES !== "true") return blocked("Écritures MCP bloquées — ALLOW_WRITES=true est requis pour cette exécution contrôlée.");
+    if (!product.seo || !product.market) return blocked("Données SEO ou marché absentes — publication impossible.");
+
+    let printifyProductId: string | null = null;
+    try {
+      const design = product.images?.assets.find((asset) => asset.kind === "design" && !asset.simulated);
+      if (!design) throw new Error("Aucun design réel disponible pour Printify");
+      const imageUrl = design.key.startsWith("http")
+        ? design.key
+        : `${requiredEnv("R2_PUBLIC_URL_BASE").replace(/\/$/, "")}/${design.key}`;
+      const uploaded = resultObject((await ctx.mcp("printify", "upload_image", { fileName: `${product.slug}.png`, url: imageUrl })).value);
+      const imageId = firstString(uploaded, ["id", "imageId", "image_id"]);
+      if (!imageId) throw new Error("Printify upload_image returned no image id");
+
+      const created = resultObject((await ctx.mcp("printify", "create_product", {
+        title: product.seo.title,
+        description: product.seo.description,
+        blueprintId: Number(requiredEnv("PRINTIFY_BLUEPRINT_ID")),
+        printProviderId: Number(requiredEnv("PRINTIFY_PROVIDER_ID")),
+        variants: [{ variantId: Number(requiredEnv("PRINTIFY_VARIANT_ID")), price: Math.round(product.market!.priceMedian * 100), isEnabled: true }],
+        printAreas: { front: { position: "front", imageId } },
+      })).value);
+      printifyProductId = firstString(created, ["id", "productId", "product_id"]);
+      if (!printifyProductId) throw new Error("Printify create_product returned no product id");
+
+      const etsy = resultObject((await ctx.mcp("etsy", "etsy_listing_create", {
+        shop_id: requiredEnv("ETSY_SHOP_ID"),
+        quantity: 1,
+        title: product.seo.title,
+        description: product.seo.description,
+        price: product.market!.priceMedian,
+        who_made: "someone_else",
+        when_made: "2020_2024",
+        taxonomy_id: Number(requiredEnv("ETSY_TAXONOMY_ID")),
+        tags: product.seo.tags,
+        materials: ["ceramic", "print-on-demand"],
+        skus: [product.slug.toUpperCase().replace(/-/g, "").slice(0, 12)],
+        listing_type: "physical",
+        should_auto_renew: false,
+      })).value);
+      const etsyListingId = firstString(etsy, ["listing_id", "listingId", "id"]);
+      if (!etsyListingId) throw new Error("Etsy listing create returned no listing id");
+      product.publication = {
+        meta: meta(t0, "mcp-etsy"),
+        published: false,
+        simulated: false,
+        printifyProductId,
+        etsyListingId,
+        blockedReason: null,
+      };
+      ctx.log(`Created Printify product ${printifyProductId} and Etsy listing draft ${etsyListingId}`);
+      return { result: { published: false, simulated: false, printifyProductId, etsyListingId, state: "draft" } };
+    } catch (error) {
+      if (printifyProductId) {
+        try {
+          await ctx.mcp("printify", "delete_product", { productId: printifyProductId });
+          ctx.log(`Compensation: deleted Printify product ${printifyProductId}`);
+        } catch (compensationError) {
+          ctx.log(`COMPENSATION_FAILED for Printify product ${printifyProductId}: ${compensationError instanceof Error ? compensationError.message : String(compensationError)}`);
+        }
+      }
+      return blocked(`Publication live échouée: ${error instanceof Error ? error.message : String(error)}`);
+    }
   },
 };

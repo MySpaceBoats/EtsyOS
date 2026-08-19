@@ -1,5 +1,8 @@
 {
   "name": "seo",
-  "enabled": false,
-  "credentials_env": "SEO_API_KEY"
+  "enabled": true,
+  "mode": "offline-heuristic",
+  "api_url_env": "SEO_API_URL",
+  "credentials_env": "SEO_API_KEY",
+  "read_only": true
 }

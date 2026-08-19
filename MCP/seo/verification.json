@@ -1,0 +1,16 @@
+{
+  "server": "seo",
+  "verifiedAt": "2026-08-19T12:40:00Z",
+  "implementation": "in-house",
+  "npmPackage": null,
+  "repository": "MySpaceBoats/EtsyOS/MCP/seo",
+  "identityMatch": true,
+  "tarballVsRepoDiff": "not-applicable-in-house",
+  "freshnessCheck": "not-applicable-in-house",
+  "typecheck": "passed",
+  "tests": "2/2 passed",
+  "outputContract": "title<=140; tags===13; each tag<=20",
+  "liveApi": "optional via SEO_API_URL",
+  "readOnly": true,
+  "notes": "The registry candidate was not installed; EtsyOS ships a constrained local implementation with strict rejection of non-compliant API responses."
+}

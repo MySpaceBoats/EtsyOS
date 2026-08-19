@@ -43,6 +43,8 @@ export interface WorkflowState {
   slug: string;
   pipeline: StepId[];
   dryRun: boolean;
+  /** When true, steps may call configured external MCP providers. */
+  liveProviders?: boolean;
   status: WorkflowStatus;
   createdAt: string;
   updatedAt: string;

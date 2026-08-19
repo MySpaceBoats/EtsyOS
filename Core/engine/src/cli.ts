@@ -2,7 +2,7 @@
 // routines drive the pipeline. All executions go through the Task Queue so
 // runs, resumes and retries share one orchestration path.
 //
-//   npm run pipeline -- run --slug <slug> [--category Mugs] [--title "…"] [--dry-run]
+//   npm run pipeline -- run --slug <slug> [--category Mugs] [--title "…"] [--dry-run] [--live-providers]
 //   npm run pipeline -- run-all --dry-run          # every fiche under Products/
 //   npm run pipeline -- resume --workflow <wf_id>
 //   npm run pipeline -- retry --workflow <wf_id>
@@ -63,6 +63,7 @@ async function main(): Promise<void> {
   await state.init();
   const queue = new TaskQueue(state.queueDir);
   const dryRun = flag("dry-run");
+  const liveProviders = flag("live-providers");
 
   events.on("*", (e) => {
     const bits = [e.type, e.workflowId, e.step].filter(Boolean).join(" ");
@@ -73,14 +74,14 @@ async function main(): Promise<void> {
     for (let task = await queue.claim(); task; task = await queue.claim()) {
       try {
         if (task.kind === "run-pipeline") {
-          const { slug, category, title, dryRun } = task.payload as {
-            slug: string; category: string; title: string; dryRun: boolean;
+          const { slug, category, title, dryRun, liveProviders } = task.payload as {
+            slug: string; category: string; title: string; dryRun: boolean; liveProviders?: boolean;
           };
           const existing = (await state.listProducts()).find((p) => p.slug === slug);
           const product =
             existing ??
             createProductObject({ slug, title, category, listingPath: listingRelPath(category, slug) });
-          const wf = await engine.start(product, { dryRun });
+          const wf = await engine.start(product, { dryRun, liveProviders });
           await engine.run(wf.id);
         } else if (task.kind === "resume-workflow" || task.kind === "retry-step") {
           const { workflowId } = task.payload as { workflowId: string };
@@ -115,14 +116,14 @@ async function main(): Promise<void> {
       }
       void fromFiche;
       if (!category) throw new Error(`No fiche found for ${slug}; pass --category and --title`);
-      await queue.enqueue("run-pipeline", { slug, category, title: title ?? slug, dryRun });
+      await queue.enqueue("run-pipeline", { slug, category, title: title ?? slug, dryRun, liveProviders });
       await processQueue();
       break;
     }
     case "run-all": {
       for (const { slug, category } of await allListingSlugs()) {
         const m = await listingMeta(listingRelPath(category, slug));
-        await queue.enqueue("run-pipeline", { slug, category, title: m?.title ?? slug, dryRun });
+        await queue.enqueue("run-pipeline", { slug, category, title: m?.title ?? slug, dryRun, liveProviders });
       }
       await processQueue();
       break;

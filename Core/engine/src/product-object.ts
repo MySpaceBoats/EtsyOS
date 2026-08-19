@@ -30,6 +30,8 @@ export type DataSource =
   | "mcp-printify"
   | "mcp-image-generation"
   | "mcp-storage"
+  | "mcp-market"
+  | "mcp-seo"
   | "human";
 
 export interface SectionMeta {

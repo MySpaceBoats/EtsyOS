@@ -23,6 +23,23 @@ const targets = [
     requiredEnv: ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"],
     extraCall: { name: "list", arguments: {} },
   },
+  {
+    name: "market",
+    cwd: "MCP/market",
+    requiredEnv: [],
+    extraCall: { name: "get_niche_score", arguments: { keyword: "health-check", category: "general" } },
+  },
+  {
+    name: "seo",
+    cwd: "MCP/seo",
+    requiredEnv: [],
+    extraCall: { name: "generate_listing_copy", arguments: { productDescription: "health-check product", category: "general" } },
+  },
+  {
+    name: "higgsfield",
+    cwd: "MCP/higgsfield",
+    requiredEnv: ["HF_API_KEY", "HF_API_SECRET"],
+  },
 ];
 
 function rpc(child, pending, getStderr, msg) {
