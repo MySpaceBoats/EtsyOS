@@ -12,7 +12,7 @@ Le Workflow Engine accepte désormais `liveProviders` dans l’état persistant,
 
 La publication live est doublement protégée : validation QA, validation humaine, `--live-providers` et `ALLOW_WRITES=true` sont requis. La séquence est `Printify upload_image → create_product → Etsy etsy_listing_create`. Si la création Etsy échoue après la création Printify, une compensation `delete_product` est tentée et l’échec de compensation est écrit dans les logs.
 
-La routine `Routines/Niche-To-Draft/run.mjs` enchaîne Market, Design, Storage, Printify, SEO et Etsy draft. Elle valide chaque sortie, s’arrête sur erreur, journalise chaque étape sous `Core/state/runs/<runId>.*` et refuse toute exécution live sans `ALLOW_WRITES=true`. Le workflow GitHub Actions correspondant est manuel via `workflow_dispatch` et n’est pas planifié.
+La routine `Routines/Niche-To-Draft/run.mjs` enchaîne Market, Design, Storage, Printify, SEO et Etsy draft. Elle valide chaque sortie, s’arrête sur erreur, journalise chaque étape sous `Core/state/runs/<runId>.*` et refuse toute exécution live sans `ALLOW_WRITES=true`. Le fichier de workflow manuel `workflow_dispatch` a été préparé localement, mais n’a pas pu être publié dans cette branche car le jeton GitHub actif ne possède pas la permission `workflows`; aucune exécution automatique n’a été ajoutée.
 
 ## Commandes de vérification
 
@@ -31,6 +31,10 @@ npm --prefix Web run build
 node Routines/Health-Check/run.mjs
 node Routines/Niche-To-Draft/run.mjs --niche="minimalist mountain mug" --dry-run
 ```
+
+## Publication de la branche
+
+Les changements de code sont publiés sur la branche `agent/complete-implementation-20260819` et proposés dans la [pull request #2](https://github.com/MySpaceBoats/EtsyOS/pull/2). Les fichiers `.github/workflows/*` modifiés restent à appliquer après obtention de la permission GitHub `workflows`.
 
 ## Prérequis live
 
