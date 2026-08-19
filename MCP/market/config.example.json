@@ -1,5 +1,8 @@
 {
   "name": "market",
-  "enabled": false,
-  "credentials_env": "MARKET_API_KEY"
+  "enabled": true,
+  "mode": "offline-heuristic",
+  "api_url_env": "MARKET_API_URL",
+  "credentials_env": "MARKET_API_KEY",
+  "read_only": true
 }

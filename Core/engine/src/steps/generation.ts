@@ -9,8 +9,8 @@ import type { ImageAsset, MockupAsset, SectionMeta } from "../product-object.ts"
 import { titleWords } from "../util.ts";
 import { profileFor } from "./catalog.ts";
 
-function meta(t0: number): SectionMeta {
-  return { source: "offline-heuristic", generatedAt: new Date().toISOString(), durationMs: Date.now() - t0 };
+function meta(t0: number, source: SectionMeta["source"] = "offline-heuristic"): SectionMeta {
+  return { source, generatedAt: new Date().toISOString(), durationMs: Date.now() - t0 };
 }
 
 export const productGenerator: WorkflowStep = {
@@ -51,22 +51,31 @@ export const imageGenerator: WorkflowStep = {
     const t0 = Date.now();
     const gen = product.generation;
     if (!gen) throw new Error("image-generator requires product-generator output");
-    // Live provider = MCP image-generation → R2 via MCP storage. Until that
-    // path is enabled from a routine, assets are planned + simulated.
-    const simulated = true;
     const base = `products/${product.slug}/v${gen.version}`;
+    let designKey = `${base}/design.png`;
+    let designProvider = "image-generation-mcp";
+    let designSimulated = true;
+    if (ctx.liveProviders && !ctx.dryRun) {
+      const remote = await ctx.mcp("higgsfield", "generate_image", { prompt: gen.prompt, aspect_ratio: "1:1" }, { timeoutMs: 90_000 });
+      const data = remote.value as { url?: string };
+      if (!data.url) throw new Error("Higgsfield MCP returned no image URL");
+      designKey = data.url;
+      designProvider = "higgsfield";
+      designSimulated = false;
+    }
     const assets: ImageAsset[] = [
-      { key: `${base}/design.png`, kind: "design", width: 4000, height: 4000, provider: "image-generation-mcp", simulated },
-      { key: `${base}/design-alt.png`, kind: "variant", width: 4000, height: 4000, provider: "image-generation-mcp", simulated },
-      { key: `${base}/thumb.png`, kind: "thumbnail", width: 800, height: 800, provider: "image-generation-mcp", simulated },
+      { key: designKey, kind: "design", width: 4000, height: 4000, provider: designProvider, simulated: designSimulated },
+      { key: `${base}/design-alt.png`, kind: "variant", width: 4000, height: 4000, provider: designProvider, simulated: true },
+      { key: `${base}/thumb.png`, kind: "thumbnail", width: 800, height: 800, provider: designProvider, simulated: true },
     ];
-    product.images = { meta: meta(t0), assets };
+    const imageSource: SectionMeta["source"] = designSimulated ? "offline-heuristic" : "mcp-image-generation";
+    product.images = { meta: meta(t0, imageSource), assets };
     ctx.log(
-      simulated
-        ? `Planned ${assets.length} assets under ${base}/ (simulated — image-generation MCP not invoked from this run)`
-        : `Generated ${assets.length} assets`,
+      designSimulated
+        ? `Planned ${assets.length} assets under ${base}/ (simulated — live image provider disabled)`
+        : `Generated design asset via ${designProvider}; variants remain planned`,
     );
-    return { result: { assets: assets.length, simulated, baseKey: base } };
+    return { result: { assets: assets.length, simulated: designSimulated, baseKey: base, provider: designProvider } };
   },
 };
 
@@ -103,20 +112,43 @@ export const seoGenerator: WorkflowStep = {
     if (!trend || !plan || !market || !generation) throw new Error("seo-generator requires upstream output");
     const profile = profileFor(product.category);
     const kws = trend.keywords.map((k) => k.keyword);
+    let source: SectionMeta["source"] = "offline-heuristic";
+    let remoteCopy: { title: string; description: string; tags: string[]; categories: string[]; score: number } | null = null;
 
-    let title = `${product.title} | ${kws[0]}`;
+    if (ctx.liveProviders && !ctx.dryRun) {
+      const remote = await ctx.mcp("seo", "generate_listing_copy", {
+        productDescription: generation.concept,
+        category: product.category,
+        keywords: kws,
+        productTitle: product.title,
+      });
+      const data = remote.value as { title?: string; description?: string; tags?: string[]; categories?: string[]; score?: number };
+      if (!data.title || data.title.length > TITLE_MAX || !data.description || !Array.isArray(data.tags) || data.tags.length !== TAGS_MAX || data.tags.some((item) => typeof item !== "string" || item.length > TAG_CHAR_MAX)) {
+        throw new Error("SEO MCP returned non-compliant listing copy");
+      }
+      remoteCopy = {
+        title: data.title,
+        description: data.description,
+        tags: data.tags,
+        categories: data.categories ?? profile.etsyCategories,
+        score: Number.isFinite(data.score) ? data.score! : 0,
+      };
+      source = "mcp-seo";
+    }
+
+    let title = remoteCopy?.title ?? `${product.title} | ${kws[0]}`;
     for (const kw of kws.slice(1)) {
       const candidate = `${title} | ${kw}`;
       if (candidate.length > TITLE_MAX) break;
       title = candidate;
     }
 
-    const tags = [...new Set([...kws, ...titleWords(product.title), plan.collection])]
+    const tags = remoteCopy?.tags ?? [...new Set([...kws, ...titleWords(product.title), plan.collection])]
       .map((t) => t.slice(0, TAG_CHAR_MAX).trim())
       .filter(Boolean)
       .slice(0, TAGS_MAX);
 
-    const description = [
+    const description = remoteCopy?.description ?? [
       generation.concept,
       ``,
       `• ${plan.variants.map((v) => `${v.name}: ${v.options.join(" / ")}`).join("\n• ")}`,
@@ -137,12 +169,12 @@ export const seoGenerator: WorkflowStep = {
     if (titleCoverage < 0.5) suggestions.push("Couvrir plus de mots-clés tendance dans le titre.");
 
     product.seo = {
-      meta: meta(t0),
+      meta: meta(t0, source),
       title,
       description,
       tags,
-      categories: profile.etsyCategories,
-      score,
+      categories: remoteCopy?.categories ?? profile.etsyCategories,
+      score: remoteCopy?.score ?? score,
       suggestions,
     };
     ctx.log(`SEO: title ${title.length} chars, ${tags.length} tags, score ${score}/100`);

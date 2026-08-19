@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Market/SEO/Design MCPs
-current_phase: 02
-current_phase_name: higgsfield-design-generation-unblock
+current_phase: 05
+current_phase_name: niche-to-draft-orchestration
 status: executing
-stopped_at: "Phase 02 Plan 03 (continuation): Flux confirmed unavailable via live GET /models (owner-approved swap to higgsfield-ai/popcorn/auto applied). Live probe.live re-run with new credentials still returns 403 not_enough_credits on Popcorn Auto. Task 2 (registry maturity bump) still not run -- no successful live call has occurred."
-last_updated: "2026-07-29T16:30:04.680Z"
-last_activity: 2026-07-29
-last_activity_desc: Phase 02 execution started
+stopped_at: "Core implementation pass: Market/SEO MCPs, live-provider wiring, safe publishing path and Niche-To-Draft dry-run are implemented; live verification remains blocked by missing credentials/credits and ALLOW_WRITES gate."
+last_updated: "2026-08-19T12:40:00.000Z"
+last_activity: 2026-08-19
+last_activity_desc: Core implementation pass completed and local validation run
 progress:
-  total_phases: 1
-  completed_phases: 0
-  total_plans: 4
-  completed_plans: 3
+  total_phases: 4
+  completed_phases: 2
+  total_plans: 5
+  completed_plans: 4
 ---
 
 # Project State
@@ -23,25 +23,25 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-28)
 
 **Core value:** Every external integration EtsyOS needs goes through one identified, supervised MCP — chosen from the open-source ecosystem whenever a mature option exists, built in-house only when none does — and all of it is visible and controllable from one Control Center screen.
-**Current focus:** Phase 02 — higgsfield-design-generation-unblock
+**Current focus:** Phase 05 — niche-to-draft-orchestration
 
 ## Current Position
 
-Phase: 02 (higgsfield-design-generation-unblock) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 02
-Last activity: 2026-07-29 — Phase 02 execution started
+Phase: 05 (niche-to-draft-orchestration) — EXECUTING
+Plan: 4 of 5
+Status: Core implementation complete; live provider validation pending
+Last activity: 2026-08-19 — Market/SEO MCPs, live-provider wiring, safe publishing path and Niche-To-Draft dry-run validated
 
-Progress: [███████░░░] 67% (0/4 v1.1 phases complete)
+Progress: [████████░░] 80% (2/4 v1.1 phases complete; remaining work is live validation and CI hardening)
 
 ### v1.1 Phase Tracking
 
 | Phase | Name | Requirements | Depends on | Status |
 |-------|------|--------------|------------|--------|
-| 2 | Higgsfield Design-Generation Unblock | HIGGS-01/02/03 | — | Not started |
-| 3 | Market + SEO MCP Install & Agents | MARKET-01/02, SEO-01/02 | — (parallel with 2) | Not started |
-| 4 | Design & Publishing Agents | AGENT-01/02/03 | Phase 2, Phase 3 | Not started |
-| 5 | Niche-to-Draft Orchestration | LOOP-01/02/03/04 | Phase 3, Phase 4 | Not started |
+| 2 | Higgsfield Design-Generation Unblock | HIGGS-01/02/03 | — | Code ready; live call blocked by credits |
+| 3 | Market + SEO MCP Install & Agents | MARKET-01/02, SEO-01/02 | — (parallel with 2) | Implemented offline + API extension; CI/live validation pending |
+| 4 | Design & Publishing Agents | AGENT-01/02/03 | Phase 2, Phase 3 | Implemented with safe gates; live credentials pending |
+| 5 | Niche-to-Draft Orchestration | LOOP-01/02/03/04 | Phase 3, Phase 4 | Dry-run implemented; live run pending |
 
 ## Performance Metrics
 
@@ -93,7 +93,9 @@ Full log in PROJECT.md Key Decisions table.
 
 ### Pending Todos
 
-- Phase 2 planning needs direct SDK/API introspection of Higgsfield's tool schema (prompt structure, aspect-ratio/model params) — research reached only MEDIUM confidence via secondary sources (official docs 401'd).
+- Higgsfield live generation still needs a credit-enabled account before HIGGS-02 can be marked verified.
+- Printify/Etsy live write path still needs owner-provided shop/catalog identifiers and an explicit ALLOW_WRITES=true run.
+- CI must run the new Market/SEO MCPs and initialize/build the Etsy submodule on every push.
 - Phase 2 install time: verify Higgsfield Cloud pricing/free-tier covers this milestone's generation volume.
 - Phase 4/5 planning needs Reda's product decision on the hardcoded niche→Printify blueprint/category default.
 - Phase 4/5: verify Printify's size ceiling for URL-based (non-base64) image uploads — only the 10MB base64 ceiling is confirmed.
@@ -105,7 +107,8 @@ Full log in PROJECT.md Key Decisions table.
 - Pre-existing, still out of scope for v1.1 (tracked in base ROADMAP.md): Etsy CRUD write-gate, ephemeral-runner refresh-token persistence.
 - `.mcp.json` currently wires `etsy`/`printify`/`higgsfield` directly by name; v1.1 adds `market`/`seo` the same way and rewrites the `higgsfield` entry (direct install, no Adapter Layer this milestone).
 - `etsy-mcp-2026-complete` git submodule has an uncommitted dirty state (noted in codebase/CONCERNS.md) — not directly relevant to v1.1's direct-install approach, but still unresolved.
-- Phase 2 Plan 03 STILL BLOCKED (checked again 2026-07-29 with fresh credentials): the Flux-unavailable half of the original blocker is resolved — Reda approved `higgsfield-ai/popcorn/auto` as the new default, and the code/docs now reflect it. The credits half is NOT resolved: a live probe with the new credentials against Popcorn Auto (the cheapest text2image model on the account, ~1.47 credits) still returned `403 not_enough_credits`. Needs Reda to top up Higgsfield Cloud credits/plan at cloud.higgsfield.ai before any live `generate_image` call can succeed. Until then, HIGGS-02's registry justification cannot honestly claim a completed live call and `maturity` stays `unknown`.
+- Higgsfield live probe remains blocked by `403 not_enough_credits`; the wrapper correctly refuses to claim a successful live generation.
+- The newly implemented live publication path is intentionally double-gated by `--live-providers` and `ALLOW_WRITES=true`, and compensates a created Printify product if Etsy draft creation fails.
 - Plan 02-04 Task 3 re-checked the same blocker once more (2026-07-29, same .env credentials): `npm --prefix MCP/higgsfield run probe:live` again returned `{"error":"Not enough credits","type":"NotEnoughCreditsError"}`, exit code 1. No code or credential change occurred between this attempt and 02-03's. `mcp-registry.yaml`'s higgsfield `maturity` and `justification` are unchanged (still `unknown` / pending) — the biconditional (`maturity: beta` present iff a dated success justification is present) holds. Nothing left to re-check without a credit top-up at cloud.higgsfield.ai.
 
 ## Deferred Items
@@ -118,9 +121,9 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-29T12:49:47.430Z
-Stopped at: Phase 02 Plan 03 (continuation): Flux confirmed unavailable via live GET /models (owner-approved swap to higgsfield-ai/popcorn/auto applied). Live probe.live re-run with new credentials still returns 403 not_enough_credits on Popcorn Auto. Task 2 (registry maturity bump) still not run -- no successful live call has occurred.
-Resume file: 02-03-PLAN.md
+Last session: 2026-08-19T12:40:00.000Z
+Stopped at: Core implementation pass validated in dry-run; resume with live credential verification and CI hardening.
+Resume file: 05-01-PLAN.md
 
 ## Operator Next Steps
 

@@ -1,0 +1,15 @@
+{
+  "server": "market",
+  "verifiedAt": "2026-08-19T12:40:00Z",
+  "implementation": "in-house",
+  "npmPackage": null,
+  "repository": "MySpaceBoats/EtsyOS/MCP/market",
+  "identityMatch": true,
+  "tarballVsRepoDiff": "not-applicable-in-house",
+  "freshnessCheck": "not-applicable-in-house",
+  "typecheck": "passed",
+  "tests": "2/2 passed",
+  "liveApi": "optional via MARKET_API_URL",
+  "readOnly": true,
+  "notes": "The registry candidate was not installed; EtsyOS ships a constrained local implementation with a deterministic offline provider and an explicit API extension point."
+}

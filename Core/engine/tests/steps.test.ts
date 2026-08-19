@@ -10,6 +10,7 @@ import { createProductObject, type ProductObject } from "../src/product-object.t
 import { EventBus } from "../src/events.ts";
 import { StateManager } from "../src/state.ts";
 import type { StepContext } from "../src/engine.ts";
+import { callMcp } from "../src/mcp-client.ts";
 import { trendDiscovery, marketAnalysis, opportunityScoring, productPlanner } from "../src/steps/discovery.ts";
 import { productGenerator, imageGenerator, mockupGenerator, seoGenerator } from "../src/steps/generation.ts";
 import { qualityAssurance, publishing } from "../src/steps/gates.ts";
@@ -18,7 +19,7 @@ async function ctx(dryRun = true): Promise<StepContext> {
   const dir = await mkdtemp(join(tmpdir(), "etsyos-steps-"));
   const state = new StateManager(join(dir, "state"));
   await state.init();
-  return { dryRun, repoRoot: dir, state, events: new EventBus(state.eventsDir), log: () => {} };
+  return { dryRun, liveProviders: false, repoRoot: dir, state, events: new EventBus(state.eventsDir), mcp: (server, tool, args, options) => callMcp(dir, server, tool, args, options), log: () => {} };
 }
 
 function freshProduct(): ProductObject {

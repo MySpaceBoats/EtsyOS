@@ -13,12 +13,15 @@
 import type { EventBus } from "./events.ts";
 import type { ProductObject, StepId } from "./product-object.ts";
 import type { StateManager, StepState, WorkflowState } from "./state.ts";
+import { callMcp, type McpInvoker } from "./mcp-client.ts";
 
 export interface StepContext {
   dryRun: boolean;
+  liveProviders: boolean;
   repoRoot: string;
   state: StateManager;
   events: EventBus;
+  mcp: McpInvoker;
   log: (message: string) => void;
 }
 
@@ -56,7 +59,7 @@ export class WorkflowEngine {
   }
 
   // Create a new workflow run for a product. Does not execute anything yet.
-  async start(product: ProductObject, options: { dryRun: boolean }): Promise<WorkflowState> {
+  async start(product: ProductObject, options: { dryRun: boolean; liveProviders?: boolean }): Promise<WorkflowState> {
     const { state, events, pipeline } = this.opts;
     for (const id of pipeline) {
       if (!this.steps.has(id)) throw new Error(`Pipeline references unregistered step: ${id}`);
@@ -69,6 +72,7 @@ export class WorkflowEngine {
       slug: product.slug,
       pipeline: [...pipeline],
       dryRun: options.dryRun,
+      liveProviders: options.liveProviders ?? false,
       status: "running",
       createdAt: now,
       updatedAt: now,
@@ -130,9 +134,11 @@ export class WorkflowEngine {
       const t0 = Date.now();
       const ctx: StepContext = {
         dryRun: wf.dryRun,
+        liveProviders: wf.liveProviders ?? false,
         repoRoot,
         state,
         events,
+        mcp: (server, tool, args, options) => callMcp(repoRoot, server, tool, args, options),
         log: (m) => stepState.logs.push(`[${new Date().toISOString()}] ${m}`),
       };
 

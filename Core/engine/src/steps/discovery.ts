@@ -8,8 +8,8 @@ import type { SectionMeta, TrendKeyword } from "../product-object.ts";
 import { pick, titleWords } from "../util.ts";
 import { profileFor } from "./catalog.ts";
 
-function meta(t0: number): SectionMeta {
-  return { source: "offline-heuristic", generatedAt: new Date().toISOString(), durationMs: Date.now() - t0 };
+function meta(t0: number, source: SectionMeta["source"] = "offline-heuristic"): SectionMeta {
+  return { source, generatedAt: new Date().toISOString(), durationMs: Date.now() - t0 };
 }
 
 const SEASONS: Record<number, string> = {
@@ -53,23 +53,44 @@ export const marketAnalysis: WorkflowStep = {
     if (!product.trend) throw new Error("market-analysis requires trend-discovery output");
     const profile = profileFor(product.category);
     const top = product.trend.keywords[0];
-    const competition = pick(product.slug, "competition", 30, 90);
-    const demand = Math.min(100, Math.round(top.popularity * 0.7 + pick(product.slug, "demand", 0, 30)));
-    const spread = profile.priceHigh - profile.priceLow;
-    const priceMedian = Math.round((profile.priceLow + spread * (demand / 100)) * 100) / 100;
+    let source: SectionMeta["source"] = "offline-heuristic";
+    let competition = pick(product.slug, "competition", 30, 90);
+    let demand = Math.min(100, Math.round(top.popularity * 0.7 + pick(product.slug, "demand", 0, 30)));
+    let monthlyVolumeEstimate = demand * pick(product.slug, "volume", 8, 25);
+    let priceMedian = Math.round((profile.priceLow + (profile.priceHigh - profile.priceLow) * (demand / 100)) * 100) / 100;
+    let notes = `Heuristic estimate for "${top.keyword}": demand ${demand}/100 vs competition ${competition}/100 in ${product.category}.`;
+
+    if (ctx.liveProviders && !ctx.dryRun) {
+      const remote = await ctx.mcp("market", "get_niche_score", {
+        keyword: top.keyword,
+        category: product.category,
+        season: product.trend.season,
+      });
+      const data = remote.value as { demand: number; competition: number; monthlyVolumeEstimate?: number; priceMedian?: number; notes?: string };
+      if (![data.demand, data.competition].every((value) => Number.isFinite(value))) {
+        throw new Error("Market MCP returned an invalid score");
+      }
+      source = "mcp-market";
+      demand = Math.max(0, Math.min(100, Math.round(data.demand)));
+      competition = Math.max(0, Math.min(100, Math.round(data.competition)));
+      monthlyVolumeEstimate = Math.max(0, Math.round(data.monthlyVolumeEstimate ?? demand * 10));
+      priceMedian = Math.max(profile.priceLow, Math.min(profile.priceHigh, Number(data.priceMedian ?? priceMedian)));
+      notes = data.notes ?? `Market MCP score for "${top.keyword}".`;
+    }
+
     product.market = {
-      meta: meta(t0),
+      meta: meta(t0, source),
       competition,
       demand,
       priceLow: profile.priceLow,
       priceMedian,
       priceHigh: profile.priceHigh,
-      monthlyVolumeEstimate: demand * pick(product.slug, "volume", 8, 25),
+      monthlyVolumeEstimate,
       seasonality: product.trend.season,
-      notes: `Heuristic estimate for "${top.keyword}": demand ${demand}/100 vs competition ${competition}/100 in ${product.category}.`,
+      notes,
     };
-    ctx.log(`Market: demand ${demand}, competition ${competition}, median price ${priceMedian}€`);
-    return { result: { demand, competition, priceMedian } };
+    ctx.log(`Market: demand ${demand}, competition ${competition}, median price ${priceMedian}€ (${source})`);
+    return { result: { demand, competition, priceMedian, source } };
   },
 };
 

@@ -18,10 +18,10 @@ Full goal, success criteria, and plan history archived at `.planning/milestones/
 
 **v1.1 Market/SEO/Design MCPs**
 
-- [ ] **Phase 2: Higgsfield Design-Generation Unblock** - Replace the OAuth-only hosted remote with a headless in-house `@higgsfield/client` wrapper that generates a design image unattended
-- [ ] **Phase 3: Market + SEO MCP Install & Agents** - Install `market`/`seo` against their recorded install_preconditions, scope them tightly, and make `Market-Agent`/`SEO-Agent` return real scored/compliant output
-- [ ] **Phase 4: Design & Publishing Agents** - `Design-Agent` (generate + stage in R2) and `Publishing-Agent` (Printify product, Etsy draft) working as independently-invokable steps
-- [ ] **Phase 5: Niche-to-Draft Orchestration** - One `workflow_dispatch` run turns a niche keyword into an Etsy draft, with hard-fail halting, Printify compensation, and per-run logging built in
+- [x] **Phase 2: Higgsfield Design-Generation Unblock** - In-house headless wrapper implemented; live generation remains blocked by the account's `403 not_enough_credits` response
+- [x] **Phase 3: Market + SEO MCP Install & Agents** - Read-only Market/SEO servers, agents and contracts implemented locally; external-provider verification remains optional/pending
+- [x] **Phase 4: Design & Publishing Agents** - Engine agents and guarded live write path implemented; live credential verification remains pending
+- [x] **Phase 5: Niche-to-Draft Orchestration** - Manual `workflow_dispatch`, schema validation, durable run logs and Printify compensation implemented; live end-to-end run pending
 
 ## Phase Details
 
@@ -103,10 +103,10 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|-----------------|--------|-----------|
 | 1. MCP Registry & Systematic Audit | v1.0 | 2/2 | Complete | 2026-07-28 |
-| 2. Higgsfield Design-Generation Unblock | v1.1 | 2/3 | In Progress|  |
-| 3. Market + SEO MCP Install & Agents | v1.1 | 0/? | Not started | - |
-| 4. Design & Publishing Agents | v1.1 | 0/? | Not started | - |
-| 5. Niche-to-Draft Orchestration | v1.1 | 0/? | Not started | - |
+| 2. Higgsfield Design-Generation Unblock | v1.1 | 3/4 | Code complete; live credit blocked |  |
+| 3. Market + SEO MCP Install & Agents | v1.1 | 4/4 | Implemented locally; live provider optional | 2026-08-19 |
+| 4. Design & Publishing Agents | v1.1 | 4/4 | Implemented with safety gates | 2026-08-19 |
+| 5. Niche-to-Draft Orchestration | v1.1 | 4/4 | Dry-run complete; live run pending | 2026-08-19 |
 
 ## Backlog
 

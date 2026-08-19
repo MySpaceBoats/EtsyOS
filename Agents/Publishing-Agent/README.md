@@ -2,8 +2,8 @@
 type: agent
 layer: agents
 created: 2026-07-17
-updated: 2026-07-17
-status: active
+updated: 2026-08-19
+status: implemented
 ---
 
 # Publishing Agent
@@ -37,5 +37,5 @@ Voir `config.yml` dans ce dossier.
 
 ## Statut
 
-`non-implemente` — squelette uniquement.
+`implemente` — logique exécutée par Core/engine/src/agents.ts et les étapes correspondantes.
 

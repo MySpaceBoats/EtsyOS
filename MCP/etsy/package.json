@@ -9,6 +9,7 @@
     "vendor:build": "npm install --prefix vendor/etsy-mcp-2026-complete && npm run build --prefix vendor/etsy-mcp-2026-complete",
     "start": "node --env-file-if-exists=.env --experimental-strip-types src/run.ts",
     "typecheck": "tsc -p . --noEmit",
+    "prepare": "npm run vendor:build",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
